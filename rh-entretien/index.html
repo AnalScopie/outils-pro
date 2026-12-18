@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entretien de parcours professionnel</title>
+<meta name="claude:search" content="Outil RH pour préparer et rédiger l'entretien de parcours professionnel d'un salarié, avec les thèmes obligatoires et le calcul des prochaines échéances (première année, tous les 4 ans, état des lieux à 8 ans). Il produit un compte rendu prêt à signer et un registre des échéances par salarié. Modèle duplicable pour petites structures.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#555,#aaa);--line:light-dark(#ddd,#333);--acc:#b8f5d0;--warn:light-dark(#a3290a,#ff9b7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,46px)}
+header{background:var(--acc);color:#0b0b0b;padding:20px 16px}
+header .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header p{margin:6px 0 0;max-width:62ch}
+.due{font:700 clamp(22px,3vw,30px) "Space Grotesk",sans-serif}
+main{max-width:1240px;margin:auto;padding:20px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+section{display:grid;gap:14px;align-content:start}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:14px;margin:0;display:grid;gap:10px}
+legend{font:600 15px "Space Grotesk",sans-serif;padding:0 6px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+label.ck{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px}
+label.ck input{width:22px;min-height:22px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+input,select,textarea{font:16px Inter,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+textarea{min-height:84px}
+.hint{font-size:13px;color:var(--mute);margin:-4px 0 0}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button.x{min-height:36px;padding:0 10px;background:transparent;color:var(--ink);border-color:var(--line);font-weight:400}
+:focus-visible{outline:3px solid #2a9d5c;outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#msg{min-height:1.2em;font-size:14px}
+.reg{width:100%;border-collapse:collapse;font-size:14px}
+.reg th,.reg td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start}
+.late{color:var(--warn);font-weight:600}
+.paper{background:#fff;color:#111;border:1px solid var(--line);border-radius:4px;padding:clamp(16px,4vw,40px);font-size:14px;box-shadow:0 2px 14px rgb(0 0 0/.08)}
+.paper .top{border-top:6px solid var(--brand,#b8f5d0);padding-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.paper h2{font-size:24px;margin:16px 0 4px}
+.paper h3{font-size:15px;margin:16px 0 4px}
+.paper p{margin:4px 0}
+.paper small{color:#555}
+.paper .sign{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.paper .sign div{border:1px dashed #aaa;min-height:90px;padding:8px;font-size:12px;color:#555}
+@media(max-width:600px){.reg{font-size:13px}}
+@media print{header,section.form,.noprint{display:none!important}main{display:block;padding:0}.paper{border:0;box-shadow:none;padding:0}body{background:#fff}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div><h1 id="titre">Entretien de parcours professionnel</h1><p>Préparez l'entretien, notez les échanges thème par thème, imprimez le compte rendu à signer. Exemple fictif, à régler dans le bloc CONFIG du fichier.</p></div>
+  <div><div style="font-size:14px">Prochain entretien dû</div><div class="due" id="bigDue">—</div></div>
+</div></header>
+<main>
+<section class="form">
+  <fieldset><legend>Salarié</legend>
+    <div class="row"><label>Nom et prénom<input id="sNom" autocomplete="off"></label><label>Poste<input id="sPoste"></label></div>
+    <div class="row"><label>Date d'embauche<input id="sEmb" type="date"></label><label>Date de naissance<input id="sNais" type="date"></label></div>
+    <div class="row"><label>Date de cet entretien<input id="eDate" type="date"></label><label>Mené par<input id="eRh"></label></div>
+    <label>Type d'entretien<select id="eType"></select></label>
+    <p class="hint" id="typeHint"></p>
+  </fieldset>
+  <div id="themes" style="display:grid;gap:14px"></div>
+  <fieldset><legend>Informations remises au salarié</legend>
+    <div id="infos" style="display:grid;gap:6px"></div>
+  </fieldset>
+  <fieldset><legend>Suites décidées</legend>
+    <label>Actions convenues (formation, VAE, bilan, mobilité…)<textarea id="eSuite"></textarea></label>
+  </fieldset>
+  <div class="acts">
+    <button id="print" type="button">Imprimer / PDF</button>
+    <button class="ghost" id="copy" type="button">Copier le compte rendu</button>
+    <button class="ghost" id="save" type="button">Enregistrer au registre</button>
+    <button class="ghost" id="neuf" type="button">Nouvel entretien</button>
+  </div>
+  <div id="msg" role="status"></div>
+  <fieldset><legend>Registre des échéances (cet appareil)</legend>
+    <div class="scroll"><table class="reg"><thead><tr><th>Salarié</th><th>Dernier entretien</th><th>Prochain dû</th><th>État des lieux</th><th></th></tr></thead><tbody id="reg"></tbody></table></div>
+    <p class="hint" id="regEmpty">Aucun salarié enregistré.</p>
+  </fieldset>
+</section>
+<section><div class="paper" id="paper"></div><p class="hint noprint" id="src"></p></section>
+</main>
+<script>
+/* ==================== CONFIG : seule partie à changer pour un nouveau client ==================== */
+const CONFIG = {
+  structure: "Association Exemple",
+  effectif50ouPlus: false,        // la sanction de 3 000 € sur le CPF ne vise que les structures de 50 salariés et plus
+  couleur: "#b8f5d0",
+  periodiciteAns: 4,              // loi n° 2025-989 du 24/10/2025, art. L. 6315-1 ; un accord collectif peut prévoir autre chose
+  etatDesLieuxAns: 8,
+  source: "Règles d'après la loi n° 2025-989 du 24 octobre 2025 (art. L. 6315-1 du Code du travail), vérifiées le 18/12/2026. Un accord d'entreprise ou de branche peut les adapter.",
+  themes: [
+    { id:"t1", titre:"Compétences et qualifications", aide:"Ce que le salarié sait faire aujourd'hui, ce qui a changé depuis le dernier entretien, ce qu'il pourrait développer." },
+    { id:"t2", titre:"Situation et parcours dans la structure", aide:"Le poste, son évolution, les métiers et emplois de la structure qui pourraient lui correspondre." },
+    { id:"t3", titre:"Besoins de formation", aide:"Formations suivies, formations souhaitées, formations utiles au poste." },
+    { id:"t4", titre:"Souhaits d'évolution", aide:"Évolution, reconversion, projet de transition, bilan de compétences, VAE." }
+  ],
+  themeSenior: { id:"t5", titre:"Fin de carrière et aménagements", aide:"Pour l'entretien de mi-carrière ou avant 60 ans : conditions de travail, prévention de l'usure, aménagements, transmission, retraite progressive." },
+  infos: [
+    "Compte personnel de formation (CPF) : activation et usage, sur moncompteformation.gouv.fr",
+    "Abondements possibles du CPF par l'employeur",
+    "Conseil en évolution professionnelle (CEP), gratuit et confidentiel",
+    "Validation des acquis de l'expérience (VAE)"
+  ]
+};
+/* ================================================================================================= */
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>iso(new Date());
+const parse=s=>s?new Date(s+"T12:00"):null;
+const fr=s=>{const d=typeof s==="string"?parse(s):s;return d?d.toLocaleDateString("fr-FR"):"—"};
+const addY=(s,n)=>{const d=parse(s);if(!d)return null;d.setFullYear(d.getFullYear()+n);return iso(d)};
+const TYPES=[["premiere","Entretien de la première année"],["periodique","Entretien périodique (tous les "+CONFIG.periodiciteAns+" ans)"],["etat","État des lieux récapitulatif ("+CONFIG.etatDesLieuxAns+" ans)"],["micarriere","Entretien de mi-carrière (senior)"],["avant60","Entretien avant 60 ans (senior)"],["retour","Entretien de reprise après une absence longue"]];
+const HINTS={premiere:"À mener au cours de la première année suivant l'embauche.",periodique:"Puis tous les "+CONFIG.periodiciteAns+" ans. Il ne porte pas sur l'évaluation du travail.",etat:"Tous les "+CONFIG.etatDesLieuxAns+" ans : on vérifie que les entretiens ont eu lieu et on fait le point sur les formations et l'évolution. Une copie est remise au salarié.",micarriere:"Dans les 2 mois suivant la visite médicale de mi-carrière.",avant60:"Au cours des 2 années précédant le 60e anniversaire.",retour:"Proposé au retour d'un congé long (maternité, parental, maladie longue…)."};
+const KEY="outil-rh:"+CONFIG.structure;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(KEY+k))??d}catch{return d}},set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch{}}};
+const allThemes=()=>CONFIG.themes.concat(CONFIG.themeSenior);
+const fields=["sNom","sPoste","sEmb","sNais","eDate","eRh","eType","eSuite"];
+let S;
+function blank(){const o={sNom:"",sPoste:"",sEmb:"",sNais:"",eDate:today(),eRh:"",eType:"periodique",eSuite:"",notes:{},infos:CONFIG.infos.map(()=>false)};return o}
+function senior(){return S.eType==="micarriere"||S.eType==="avant60"}
+function nextDue(st){ // prochaine échéance après cet entretien
+  if(!st.eDate&&!st.sEmb)return null;
+  if(!st.eDate||st.eType==="premiere"&&!st.eDate)return addY(st.sEmb,1);
+  return addY(st.eDate,CONFIG.periodiciteAns);
+}
+function etatDue(st){const base=st.eType==="etat"?st.eDate:(st.dernierEtat||st.sEmb);return base?addY(base,CONFIG.etatDesLieuxAns):null}
+function sixty(st){const d=st.sNais?addY(st.sNais,60):null;return d}
+$("eType").innerHTML=TYPES.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join("");
+function renderThemes(){
+  const th=senior()?allThemes():CONFIG.themes;
+  $("themes").innerHTML=th.map(t=>`<fieldset><legend>${esc(t.titre)}</legend><p class="hint">${esc(t.aide)}</p><textarea id="n_${t.id}" data-t="${t.id}" aria-label="${esc(t.titre)}">${esc(S.notes[t.id]||"")}</textarea></fieldset>`).join("");
+  $("infos").innerHTML=CONFIG.infos.map((x,i)=>`<label class="ck"><input type="checkbox" id="inf${i}" data-inf="${i}" ${S.infos[i]?"checked":""}> ${esc(x)}</label>`).join("");
+}
+function load(st){S=st;S.notes??={};S.infos??=CONFIG.infos.map(()=>false);fields.forEach(f=>$(f).value=S[f]??"");renderThemes();render()}
+function render(){
+  document.documentElement.style.setProperty("--brand",CONFIG.couleur);
+  $("typeHint").textContent=HINTS[S.eType]||"";
+  const nd=nextDue(S),ed=etatDue(S),s60=sixty(S);
+  $("bigDue").textContent=nd?fr(nd):"—";
+  const th=senior()?allThemes():CONFIG.themes;
+  const type=(TYPES.find(t=>t[0]===S.eType)||[,""])[1];
+  $("paper").innerHTML=`
+  <div class="top"><div><strong style="font-size:17px">${esc(CONFIG.structure)}</strong><br><small>Compte rendu d'entretien · document remis au salarié</small></div><div style="text-align:end"><strong>${esc(S.sNom)||"<small>Salarié à renseigner</small>"}</strong><br>${esc(S.sPoste)}<br><small>Embauche : ${fr(S.sEmb)}</small></div></div>
+  <h2>${esc(type)}</h2>
+  <small>Entretien du ${fr(S.eDate)}${S.eRh?" · mené par "+esc(S.eRh):""}</small>
+  <p><small>Cet entretien porte sur le parcours professionnel du salarié. Il ne porte pas sur l'évaluation de son travail.</small></p>
+  ${th.map(t=>`<h3>${esc(t.titre)}</h3><p>${esc(S.notes[t.id]||"").replace(/\n/g,"<br>")||"<small>Non renseigné</small>"}</p>`).join("")}
+  <h3>Informations remises</h3>
+  ${CONFIG.infos.map((x,i)=>`<p>${S.infos[i]?"☑":"☐"} ${esc(x)}</p>`).join("")}
+  <h3>Suites décidées</h3><p>${esc(S.eSuite).replace(/\n/g,"<br>")||"<small>Aucune</small>"}</p>
+  <h3>Prochaines échéances</h3>
+  <p>Prochain entretien de parcours professionnel : <strong>${fr(nd)}</strong><br>État des lieux récapitulatif : ${fr(ed)}${s60?"<br>Entretien avant 60 ans : entre le "+fr(addY(S.sNais,58))+" et le "+fr(s60):""}</p>
+  ${CONFIG.effectif50ouPlus?`<p><small>Structure de 50 salariés ou plus : sans ces entretiens ni formation non obligatoire sur ${CONFIG.etatDesLieuxAns} ans, l'employeur verse 3 000 € sur le CPF du salarié.</small></p>`:""}
+  <div class="sign"><div>Pour ${esc(CONFIG.structure)}<br>(date, signature)</div><div>Le salarié<br>(date, signature)</div></div>`;
+  $("src").textContent=CONFIG.source;
+  window.claude?.hot?.snapshot?.(()=>S);
+  store.set("brouillon",S);
+}
+function reg(){
+  const r=store.get("registre",[]),t=today();
+  $("regEmpty").hidden=r.length>0;
+  r.sort((a,b)=>(nextDue(a)||"").localeCompare(nextDue(b)||""));
+  $("reg").innerHTML=r.map((x,i)=>{const nd=nextDue(x),ed=etatDue(x);return`<tr><td>${esc(x.sNom)}</td><td>${fr(x.eDate)}</td><td class="${nd&&nd<t?"late":""}">${fr(nd)}${nd&&nd<t?" (en retard)":""}</td><td class="${ed&&ed<t?"late":""}">${fr(ed)}</td><td><button class="x" data-o="${esc(x.sNom)}" type="button">Ouvrir</button></td></tr>`}).join("");
+}
+function say(m){$("msg").textContent=m;clearTimeout(say.t);say.t=setTimeout(()=>$("msg").textContent="",4000)}
+fields.forEach(f=>$(f).addEventListener("input",()=>{S[f]=$(f).value;if(f==="eType")renderThemes();render()}));
+$("themes").addEventListener("input",e=>{const t=e.target.dataset.t;if(!t)return;S.notes[t]=e.target.value;render()});
+$("infos").addEventListener("change",e=>{const i=e.target.dataset.inf;if(i==null)return;S.infos[i]=e.target.checked;render()});
+$("print").addEventListener("click",()=>{try{window.print()}catch{}say("Si rien ne s'ouvre, ouvrez le fichier dans votre navigateur pour imprimer ou enregistrer en PDF.")});
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("paper").innerText);say("Compte rendu copié.")}catch{say("Copie refusée par le navigateur.")}});
+$("save").addEventListener("click",()=>{if(!S.sNom.trim()){say("Indiquez d'abord le nom du salarié.");return}const r=store.get("registre",[]);const i=r.findIndex(x=>x.sNom===S.sNom);const c=structuredClone(S);if(S.eType==="etat")c.dernierEtat=S.eDate;else if(i>=0&&r[i].dernierEtat)c.dernierEtat=r[i].dernierEtat;if(i>=0)r[i]=c;else r.push(c);store.set("registre",r);reg();say("Enregistré au registre.")});
+$("reg").addEventListener("click",e=>{const b=e.target.closest("[data-o]");if(!b)return;const x=store.get("registre",[]).find(x=>x.sNom===b.dataset.o);if(x){load(structuredClone(x));say("Entretien rouvert.")}});
+$("neuf").addEventListener("click",()=>{load(blank());say("Nouvel entretien.")});
+$("titre").textContent="Entretien de parcours professionnel · "+CONFIG.structure;
+const start=d=>{reg();load(d&&d.notes?d:store.get("brouillon",null)||blank())};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

@@ -1,1 +1,14 @@
-# outils-pro
+# Outils pro
+
+Outils numériques simples, duplicables pour chaque client (artisans, indépendants, petites structures).
+En ligne : https://analscopie.github.io/outils-pro/
+
+| Dossier | Outil | Ce qu'on adapte pour un client |
+|---|---|---|
+| `carnet-pro/` | Appli téléphone (PWA) : rendez-vous, semaine, clients, devis, papiers en photo, infos entreprise | Rien dans le code : la personne remplit « Mon entreprise » dans l'appli. Bouton « Voir un exemple » pour les démonstrations. |
+| `devis/` | Outil de devis seul | Bloc `CONFIG` en haut de `index.html` |
+| `rh-entretien/` | Entretien de parcours professionnel (loi n° 2025-989) | Bloc `CONFIG` |
+| `geometre/` | Calcul de surfaces et de matériaux | Rien |
+
+Les données restent dans le navigateur de l'appareil (localStorage, IndexedDB pour les photos).
+Pour mettre à jour le carnet installé sur les téléphones, changer le numéro de version dans `carnet-pro/sw.js`.

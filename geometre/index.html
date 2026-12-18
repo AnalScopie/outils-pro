@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calcul de surfaces</title>
+<meta name="claude:search" content="Outil de métré simple pour calculer la surface d'un terrain, d'une pièce ou d'un mur à partir de mesures prises au mètre ruban. On additionne ou on retire des formes (rectangle, triangle par ses trois côtés, terrain à quatre côtés avec une diagonale, trapèze, disque) et on obtient m², ares, périmètre, croquis et quantité de matériaux avec chute. Calculateur de surface pour artisans et géomètres amateurs.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#111,#f4f4f4);--mute:light-dark(#555,#b0b0b0);--line:light-dark(#d9d9d9,#333);--card:light-dark(#f4f4f4,#171717);--acc:#b8f5d0;--warn:light-dark(#a3290a,#ff9b7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(28px,6vw,40px)}h2{font-size:22px}
+header{background:var(--acc);color:#0b0b0b;padding:18px 16px}
+header .in,main{max-width:900px;margin:auto}
+.total{font:700 clamp(40px,10vw,64px) "Space Grotesk",sans-serif;line-height:1}
+main{padding:16px;display:grid;gap:14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+.head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.head strong{font-size:19px}
+label{display:grid;gap:4px;font-size:15px;color:var(--mute)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+input,select{font:18px Inter,sans-serif;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:52px;width:100%}
+button{font:600 17px Inter,sans-serif;min-height:52px;padding:0 16px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button.small{min-height:44px;font-size:15px;padding:0 12px}
+:focus-visible{outline:4px solid #2a9d5c;outline-offset:2px}
+.adds{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.res{font:700 22px "Space Grotesk",sans-serif}
+.err{color:var(--warn);font-size:15px}
+.minus{border-color:var(--warn)}
+svg.sk{width:100%;max-height:220px;background:var(--bg);border-radius:10px}
+.seg{display:flex;gap:8px}.seg button[aria-pressed=true]{background:var(--acc);color:#0b0b0b;border-color:var(--acc)}
+.muted{color:var(--mute);font-size:15px}
+#msg{min-height:1.2em;font-size:15px}
+@media print{.noprint{display:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div style="font-size:16px">Surface totale</div>
+  <div class="total" id="tot">0 m²</div>
+  <div id="totPlus" style="font-size:16px"></div>
+</div></header>
+<main>
+  <label>Nom du chantier ou du terrain<input id="nom" placeholder="Ex. : jardin de Mme Martin"></label>
+  <div id="list" style="display:grid;gap:12px"></div>
+  <h2>Ajouter une forme</h2>
+  <div class="adds" id="adds"></div>
+  <div class="card">
+    <h2>Matériaux</h2>
+    <p class="muted" style="margin:0">Pour peinture, carrelage, gazon, grillage : on ajoute une marge pour les chutes.</p>
+    <div class="row"><label>Chute (%)<input id="chute" type="number" min="0" max="50" value="10" inputmode="decimal"></label><label>Prix au m² (facultatif)<input id="prix" type="number" min="0" inputmode="decimal"></label></div>
+    <div class="res" id="mat"></div>
+  </div>
+  <div class="noprint" style="display:flex;flex-wrap:wrap;gap:8px">
+    <button id="copy">Copier le résultat</button><button class="ghost" id="reset">Tout recommencer</button>
+  </div>
+  <div id="msg" role="status"></div>
+  <p class="muted">Mesures en mètres. Pour un terrain de forme irrégulière, découpez-le en triangles : mesurez les côtés et une diagonale, c'est plus juste qu'un rectangle approximatif. Ce calcul ne remplace pas un bornage par un géomètre-expert.</p>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const n=v=>{const x=parseFloat(String(v).replace(",","."));return isFinite(x)&&x>0?x:0};
+const f=(x,d=2)=>x.toLocaleString("fr-FR",{maximumFractionDigits:d});
+/* chaque forme : champs, calcul de surface et de périmètre, croquis (points) */
+const heron=(a,b,c)=>{const s=(a+b+c)/2,q=s*(s-a)*(s-b)*(s-c);return q>0?Math.sqrt(q):NaN};
+const tri=(a,b,c)=>{const x=(a*a+c*c-b*b)/(2*a),y=Math.sqrt(Math.max(0,c*c-x*x));return[[0,0],[a,0],[x,y]]};
+const F={
+ rect:{nom:"Rectangle",ch:[["L","Longueur"],["l","Largeur"]],aire:v=>v.L*v.l,per:v=>2*(v.L+v.l),pts:v=>[[0,0],[v.L,0],[v.L,v.l],[0,v.l]]},
+ tri:{nom:"Triangle (3 côtés)",ch:[["a","Côté 1"],["b","Côté 2"],["c","Côté 3"]],aire:v=>heron(v.a,v.b,v.c),per:v=>v.a+v.b+v.c,pts:v=>tri(v.a,v.b,v.c),err:"Ces trois longueurs ne forment pas un triangle."},
+ quad:{nom:"Terrain à 4 côtés",ch:[["a","Côté A–B"],["b","Côté B–C"],["c","Côté C–D"],["d","Côté D–A"],["e","Diagonale A–C"]],aide:"Mesurez les 4 côtés et la diagonale qui relie le coin A au coin C.",
+   aire:v=>heron(v.a,v.b,v.e)+heron(v.e,v.c,v.d),per:v=>v.a+v.b+v.c+v.d,
+   pts:v=>{const A=[0,0],C=[v.e,0];const xb=(v.a*v.a-v.b*v.b+v.e*v.e)/(2*v.e),yb=-Math.sqrt(Math.max(0,v.a*v.a-xb*xb));const xd=(v.d*v.d-v.c*v.c+v.e*v.e)/(2*v.e),yd=Math.sqrt(Math.max(0,v.d*v.d-xd*xd));return[A,[xb,yb],C,[xd,yd]]},err:"Ces mesures ne ferment pas la forme : vérifiez la diagonale."},
+ trap:{nom:"Trapèze",ch:[["B","Grand côté"],["b","Petit côté (parallèle)"],["h","Hauteur"]],aire:v=>(v.B+v.b)/2*v.h,per:null,pts:v=>{const o=(v.B-v.b)/2;return[[0,0],[v.B,0],[o+v.b,v.h],[o,v.h]]}},
+ disque:{nom:"Disque (rond)",ch:[["d","Diamètre"]],aire:v=>Math.PI*v.d*v.d/4,per:v=>Math.PI*v.d,pts:null}
+};
+const KEY="outil-surfaces";
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
+S=window.claude?.hot?.data?.formes?window.claude.hot.data:S||{nom:"",chute:10,prix:"",formes:[{t:"quad",v:{a:"32",b:"18",c:"30",d:"21",e:"37"},moins:false,lib:"Terrain"}]};
+function sketch(t,v){
+  const d=F[t];if(!d.pts)return `<svg class="sk" viewBox="-60 -60 120 120"><circle r="50" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+  const p=d.pts(v);if(p.some(q=>q.some(z=>!isFinite(z))))return"";
+  const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+  const w=maxx-minx||1,h=maxy-miny||1,k=Math.min(280/w,180/h);const P=p.map(([x,y])=>[(x-minx)*k+20,(maxy-y)*k+20]);
+  const L="ABCD";
+  return `<svg class="sk" viewBox="0 0 ${w*k+40} ${h*k+40}"><polygon points="${P.map(q=>q.join(",")).join(" ")}" fill="#b8f5d0" fill-opacity=".5" stroke="currentColor" stroke-width="2"/>${t==="quad"?`<line x1="${P[0][0]}" y1="${P[0][1]}" x2="${P[2][0]}" y2="${P[2][1]}" stroke="currentColor" stroke-dasharray="5 4"/>`+P.map((q,i)=>`<text x="${q[0]}" y="${q[1]}" dx="-6" dy="-6" font-size="14" fill="currentColor">${L[i]}</text>`).join(""):""}</svg>`;
+}
+function calc(fo){const d=F[fo.t];const v={};for(const[k]of d.ch)v[k]=n(fo.v[k]);const ok=d.ch.every(([k])=>v[k]>0);if(!ok)return{a:0,p:0,v,ok:false};const a=d.aire(v);return{a:isFinite(a)?a:NaN,p:d.per?d.per(v):null,v,ok:true}}
+function drawList(){
+  $("list").innerHTML=S.formes.map((fo,i)=>{const d=F[fo.t];return `<div class="card ${fo.moins?"minus":""}" data-i="${i}">
+   <div class="head"><strong>${esc(d.nom)}</strong><div class="seg"><button class="ghost small" data-sign="${i}" aria-pressed="${!fo.moins}">Ajouter</button><button class="ghost small" data-neg="${i}" aria-pressed="${fo.moins}">Retirer</button><button class="ghost small" data-del="${i}" aria-label="Supprimer la forme">✕</button></div></div>
+   <label>Nom (facultatif)<input data-lib="${i}" value="${esc(fo.lib)}" placeholder="${fo.moins?"Ex. : maison, piscine":"Ex. : potager"}"></label>
+   ${d.aide?`<p class="muted" style="margin:0">${esc(d.aide)}</p>`:""}
+   <div class="row">${d.ch.map(([k,l])=>`<label>${esc(l)} (m)<input type="text" inputmode="decimal" id="f${i}_${k}" data-f="${i}" data-k="${k}" value="${esc(fo.v[k]??"")}"></label>`).join("")}</div>
+   <div class="res" id="r${i}"></div><div id="s${i}"></div></div>`}).join("");
+  update();
+}
+function update(){
+  let tot=0,bad=false;
+  S.formes.forEach((fo,i)=>{const r=calc(fo),d=F[fo.t];const el=$("r"+i);
+    if(!r.ok){el.innerHTML=`<span class="muted">Remplissez toutes les mesures.</span>`;$("s"+i).innerHTML="";return}
+    if(isNaN(r.a)){el.innerHTML=`<span class="err">${esc(d.err||"Mesures impossibles.")}</span>`;$("s"+i).innerHTML="";bad=true;return}
+    tot+=fo.moins?-r.a:r.a;el.textContent=(fo.moins?"− ":"")+f(r.a)+" m²"+(r.p?" · tour : "+f(r.p)+" m":"");$("s"+i).innerHTML=sketch(fo.t,r.v)});
+  tot=Math.max(0,tot);
+  $("tot").textContent=f(tot,1)+" m²";
+  $("totPlus").textContent=tot>=100?f(tot/100,2)+" ares"+(tot>=10000?" · "+f(tot/10000,3)+" hectares":""):"";
+  const ch=n(S.chute)||0,px=n(S.prix);const q=tot*(1+ch/100);
+  $("mat").textContent=tot?`À prévoir : ${f(q,1)} m²${px?" · coût : "+q.toLocaleString("fr-FR",{style:"currency",currency:"EUR"}):""}`:"";
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
+  window.claude?.hot?.snapshot?.(()=>S);
+}
+$("adds").innerHTML=Object.entries(F).map(([k,d])=>`<button class="ghost" data-add="${k}">+ ${esc(d.nom)}</button>`).join("");
+$("nom").value=S.nom;$("chute").value=S.chute;$("prix").value=S.prix;
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const D=b.dataset;
+ if(D.add){S.formes.push({t:D.add,v:{},moins:false,lib:""});drawList();$("list").lastElementChild.scrollIntoView({behavior:"smooth",block:"center"});return}
+ if(D.del!=null){S.formes.splice(+D.del,1);drawList();return}
+ if(D.sign!=null){S.formes[D.sign].moins=false;drawList();return}
+ if(D.neg!=null){S.formes[D.neg].moins=true;drawList();return}
+});
+document.addEventListener("input",e=>{const t=e.target,D=t.dataset;
+ if(D.f!=null){S.formes[D.f].v[D.k]=t.value;update();return}
+ if(D.lib!=null){S.formes[D.lib].lib=t.value;update();return}
+ if(t.id==="nom"||t.id==="chute"||t.id==="prix"){S[t.id]=t.value;update()}
+});
+function texte(){let s=(S.nom||"Calcul de surfaces")+"\n";S.formes.forEach(fo=>{const r=calc(fo);if(r.ok&&!isNaN(r.a))s+=`${fo.moins?"−":"+"} ${fo.lib||F[fo.t].nom} : ${f(r.a)} m²\n`});return s+"Total : "+$("tot").textContent+"\n"+$("mat").textContent}
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(texte());$("msg").textContent="Résultat copié : collez-le dans un message ou un devis."}catch{$("msg").textContent="Copie impossible ici."}});
+$("reset").addEventListener("click",()=>{S={nom:"",chute:10,prix:"",formes:[{t:"rect",v:{},moins:false,lib:""}]};$("nom").value="";$("chute").value=10;$("prix").value="";drawList()});
+drawList();
+}
+</script>
+</body>
+</html>

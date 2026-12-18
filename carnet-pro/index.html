@@ -62,6 +62,9 @@ textarea{min-height:90px}
 .thumbs img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#ddd}
 .thumbs span{padding:6px 8px;text-align:start}
 .big-img{width:100%;border-radius:12px;display:block}
+.install{background:#0b0b0b;color:#fff;border-radius:14px;padding:16px;display:grid;gap:10px}
+.install button{background:#b8f5d0;color:#0b0b0b;border-color:#b8f5d0}
+.install ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
 .pill{font-size:14px;padding:2px 10px;border-radius:99px;background:var(--line)}
 .pill.ok{background:#b8f5d0;color:#0b3d22}
 @media print{.bar,.noprint,#toast{display:none!important}.wrap{padding:0;max-width:none}.paper{border:0}body{background:#fff}}
@@ -124,9 +127,9 @@ S.accueil=()=>{
    <button class="btn tile" data-go="devis">${I.doc} Mes devis</button>
    <button class="btn tile" data-go="papiers">${I.cam} Mes papiers</button>
    <button class="btn tile" data-go="entreprise">${I.home} Mon entreprise</button>
-  </div>`;
+  </div>${blocInstall()}`;
 };
-S.bienvenue=()=>{bar("Bienvenue",false);return `<p>Pour commencer, remplissez une seule fois les informations de votre entreprise. Elles apparaîtront sur vos devis.</p><p class="muted">Tout reste sur ce téléphone. Rien n'est envoyé ailleurs.</p><button data-go="entreprise">Commencer</button><button class="ghost" data-act="demo">Voir un exemple</button><p class="muted">L'exemple remplit l'appli avec une entreprise imaginaire. Vous pourrez tout effacer ensuite dans « Mon entreprise ».</p>`};
+S.bienvenue=()=>{bar("Bienvenue",false);return `<p>Pour commencer, remplissez une seule fois les informations de votre entreprise. Elles apparaîtront sur vos devis.</p><p class="muted">Tout reste sur ce téléphone. Rien n'est envoyé ailleurs.</p><button data-go="entreprise">Commencer</button><button class="ghost" data-act="demo">Voir un exemple</button><p class="muted">L'exemple remplit l'appli avec une entreprise imaginaire. Vous pourrez tout effacer ensuite dans « Mon entreprise ».</p>${blocInstall()}`};
 function rdvCard(r){const c=cli(r.c);return `<button class="card" data-act="editRdv" data-id="${r.id}"><span class="when">${esc(r.h)}${r.fin?" – "+esc(r.fin):""}</span><strong>${esc(c?c.nom:r.titre||"Rendez-vous")}</strong>${r.lieu?`<span class="muted">${esc(r.lieu)}</span>`:""}${r.note?`<span class="muted">${esc(r.note)}</span>`:""}</button>`}
 S.rdv=()=>{
   bar(V.mode==="jour"?"Mon agenda":"Ma semaine");
@@ -267,6 +270,18 @@ S.papierVue=()=>{
   <button class="danger" data-act="delPapier">Supprimer ce papier</button>`;
 };
 const nomFichier=p=>((p.titre||TYPES_P[p.type])+" "+p.date).replace(/[^\p{L}\p{N} _-]/gu,"").trim().replace(/ +/g,"-")+(p.mime==="application/pdf"?".pdf":".jpg");
+/* ---------- installation sur le téléphone ---------- */
+let promptInstall=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptInstall=e;if(V.v==="accueil"||V.v==="bienvenue")draw()});
+addEventListener("appinstalled",()=>{promptInstall=null;try{localStorage.setItem(KEY+"-installe","1")}catch{}draw()});
+const installe=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const iphone=/iphone|ipad|ipod/i.test(navigator.userAgent);
+function blocInstall(){
+  if(installe())return"";
+  if(promptInstall)return `<div class="install"><strong style="font-size:20px">Mettre l'appli sur mon téléphone</strong><span>Une icône apparaîtra à côté de vos autres applis. Plus besoin de chercher le lien.</span><button data-act="installer">Installer</button></div>`;
+  if(iphone)return `<div class="install"><strong style="font-size:20px">Mettre l'appli sur mon iPhone</strong><ol><li>Touchez le bouton Partager <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-4px"><path d="M12 3v13M7 8l5-5 5 5M5 12v9h14v-9"/></svg> en bas de l'écran.</li><li>Choisissez « Sur l'écran d'accueil ».</li><li>Touchez « Ajouter ».</li></ol><span>L'icône du carnet apparaît avec vos autres applis.</span></div>`;
+  return `<div class="install"><strong style="font-size:20px">Mettre l'appli sur mon téléphone</strong><ol><li>Touchez les trois petits points ⋮ en haut à droite.</li><li>Choisissez « Ajouter à l'écran d'accueil » ou « Installer l'appli ».</li></ol><span>L'icône du carnet apparaît avec vos autres applis.</span></div>`;
+}
 /* ---------- dessin ---------- */
 function draw(){const html=(S[V.v]||S.accueil)();if(typeof html==="string")$("app").innerHTML=html;window.claude?.hot?.snapshot?.(()=>({V}))}
 /* ---------- actions ---------- */
@@ -297,6 +312,7 @@ const A={
  saveEnt(){keepEnt();if(!D.ent.nom){toast("Écrivez le nom de l'entreprise.");return}save();toast("Enregistré.");go("accueil")},
  export(){const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="carnet-pro-sauvegarde-"+today()+".json";document.body.append(a);a.click();a.remove();toast("Sauvegarde prête (dossier Téléchargements).")},
  import(){$("fileIn").click()},
+ async installer(){if(!promptInstall)return;promptInstall.prompt();const r=await promptInstall.userChoice.catch(()=>({}));promptInstall=null;toast(r.outcome==="accepted"?"L'appli est installée.":"D'accord, plus tard.");draw()},
  demo(){const t=today(),c1=uid(),c2=uid();D={...vide(),ent:{nom:"Dupont Plomberie",metier:"Plombier chauffagiste",siret:"123 456 789 00012",tva:"franchise",adresse:"8 rue des Ajoncs\n44600 Saint-Nazaire",tel:"06 12 34 56 78",email:"dupont.plomberie@exemple.fr"},
   cat:[{l:"Déplacement",u:"forfait",p:30},{l:"Main-d'œuvre",u:"heure",p:45},{l:"Remplacement d'un chauffe-eau 200 L",u:"forfait",p:780},{l:"Débouchage",u:"forfait",p:90}],
   clients:[{id:c1,nom:"Mme Martin",tel:"06 98 76 54 32",email:"",adr:"3 allée des Mouettes, Pornichet",notes:"Sonner deux fois"},{id:c2,nom:"Boulangerie du Port",tel:"02 40 00 00 00",email:"",adr:"Quai de Kribi, Saint-Nazaire",notes:""}],

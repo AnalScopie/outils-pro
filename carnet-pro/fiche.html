@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon carnet pro – fiche à imprimer</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:14mm}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#111;font:18px/1.45 Inter,system-ui,sans-serif}
+.page{max-width:180mm;margin:auto;padding:16px;display:grid;gap:18px}
+.band{background:#b8f5d0;border-radius:16px;padding:20px;display:flex;align-items:center;gap:16px}
+.band img{width:64px;height:64px;border-radius:14px}
+h1{font:700 40px/1.05 "Space Grotesk",sans-serif;margin:0}
+.qr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:center}
+@media(max-width:560px){.qr{grid-template-columns:1fr}}
+.qr img{width:100%;max-width:300px;border:3px solid #111;border-radius:12px;padding:6px}
+ol{margin:0;padding-inline-start:28px;display:grid;gap:12px;font-size:20px}
+.box{border:2px dashed #999;border-radius:12px;padding:14px;display:grid;gap:14px}
+.box div{border-bottom:1px solid #999;padding-bottom:4px;color:#555}
+.lien{font:600 17px Inter,sans-serif;word-break:break-all}
+.noprint{text-align:center}
+.noprint button{font:600 18px Inter,sans-serif;min-height:52px;padding:0 20px;border-radius:12px;border:2px solid #111;background:#111;color:#fff;cursor:pointer}
+@media print{.noprint{display:none}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="band"><img src="icon-192.png" alt=""><div><h1>Mon carnet pro</h1><div>Rendez-vous, clients, devis et papiers, dans votre téléphone.</div></div></div>
+  <div class="qr">
+    <img src="qr-carnet.png" alt="Code à scanner pour ouvrir Mon carnet pro">
+    <ol>
+      <li>Ouvrez l'<strong>appareil photo</strong> du téléphone et visez ce carré.</li>
+      <li>Touchez le lien qui apparaît.</li>
+      <li>Touchez <strong>« Installer »</strong> (ou suivez les étapes affichées).</li>
+      <li>C'est fait : l'icône verte est avec vos autres applis.</li>
+    </ol>
+  </div>
+  <p><strong>Pas de compte, pas de mot de passe.</strong> Vous n'aurez jamais à vous reconnecter. Vos informations restent dans votre téléphone.</p>
+  <p>Le lien, si besoin : <span class="lien">analscopie.github.io/outils-pro/carnet-pro</span></p>
+  <div class="box"><strong>Gardez cette feuille. En cas de question :</strong><div>Nom :</div><div>Téléphone :</div></div>
+  <div class="noprint"><button id="p" type="button">Imprimer cette fiche</button></div>
+</div>
+<script>document.getElementById("p").addEventListener("click",()=>{try{print()}catch{}})</script>
+</body>
+</html>

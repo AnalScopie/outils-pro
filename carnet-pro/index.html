@@ -222,12 +222,47 @@ S.entreprise=()=>{
   <div id="cat" style="display:grid;gap:8px">${D.cat.map((x,i)=>`<div class="ln"><input data-ci="${i}" data-k="l" value="${esc(x.l)}" aria-label="Prestation"><input data-ci="${i}" data-k="u" value="${esc(x.u)}" aria-label="Unité"><input type="number" inputmode="decimal" data-ci="${i}" data-k="p" value="${esc(x.p)}" aria-label="Prix"><button class="ghost small" data-delC="${i}" aria-label="Retirer">✕</button></div>`).join("")}</div>
   <button class="ghost small" data-act="addCat">+ Ajouter une prestation</button>
   <button data-act="saveEnt">Enregistrer</button>
+  <h2>Mon Google Drive</h2><p class="muted">À régler une fois, avec votre accompagnatrice. Ensuite, chaque papier photographié se range tout seul dans votre Drive, dans le bon dossier.</p>
+  <label>Adresse du Drive (finit par /exec)<input id="e_drive" value="${esc(E.drive||"")}" inputmode="url" autocomplete="off"></label>
+  <label>Clé<input id="e_cle" value="${esc(E.cle||"")}" autocomplete="off"></label>
+  <button class="ghost small" data-act="testDrive">Vérifier la liaison</button>
   <h2>Sauvegarde</h2><p class="muted">Vos données restent sur ce téléphone. Faites une sauvegarde de temps en temps.</p>
   <div class="acts"><button class="ghost" data-act="export">Sauvegarder mes données</button><button class="ghost" data-act="import">Restaurer une sauvegarde</button></div>
   <button class="danger" data-act="effacer">Tout effacer (après un essai)</button>`;
 };
 /* ---------- papiers (photos gardées dans le téléphone, base IndexedDB) ---------- */
-const TYPES_P={facture:"Facture",contrat:"Contrat ou accord",note:"Note écrite à la main",autre:"Autre papier"};
+// Sortes de papiers en mots simples, chacune rangée dans un domaine du référentiel #DOMAINES (V1)
+const SORTES={
+ facture_recue:{l:"Facture reçue (un achat)",c:["#FINANCE","Factures reçues"]},
+ facture_client:{l:"Facture ou devis d'un client",c:["#FINANCE","Factures et devis clients"]},
+ contrat:{l:"Contrat ou accord signé",c:["#DROIT","Contrats et accords"]},
+ note:{l:"Note écrite à la main",c:["#ENTREPRISE","Notes écrites"]},
+ admin:{l:"Impôts, URSSAF, banque",c:["#FINANCE","Impôts cotisations banque"]},
+ assurance:{l:"Assurance",c:["#DROIT","Assurances"]},
+ chantier:{l:"Photo de chantier ou de travail",c:["#ENTREPRISE","Photos de chantier"]},
+ vehicule:{l:"Véhicule",c:["#TRANSPORT","Véhicule"]},
+ sante:{l:"Santé, mutuelle",c:["#SANTE"]},
+ autre:{l:"Autre papier",c:["#A_VERIFIER"]}
+};
+const ANCIENS={facture:"facture_recue"};
+const sorte=k=>SORTES[k]||SORTES[ANCIENS[k]]||SORTES.autre;
+const TYPES_P=new Proxy({},{get:(_,k)=>typeof k==="string"?sorte(k).l:undefined});
+const DOMAINES="SCIENCE MEDECINE SANTE BIOLOGIE GENETIQUE NEUROSCIENCES PSYCHOLOGIE PSYCHIATRIE PHARMACOLOGIE IMMUNOLOGIE MICROBIOLOGIE BIOCHIMIE PHYSIOLOGIE ANATOMIE PATHOLOGIE CHIMIE PHYSIQUE MATHEMATIQUES STATISTIQUES DATA DATA_SCIENCE INTELLIGENCE_ARTIFICIELLE MACHINE_LEARNING INFORMATIQUE PROGRAMMATION BASES_DE_DONNEES SQL CYBERSECURITE TECHNOLOGIE INGENIERIE ELECTRONIQUE MECANIQUE ROBOTIQUE OPTIQUE TELECOMMUNICATIONS INNOVATION RECHERCHE BREVETS NORMALISATION VEILLE_SCIENTIFIQUE VEILLE_TECHNOLOGIQUE VEILLE_STRATEGIQUE VEILLE_CITOYENNE SCIENCE_CITOYENNE INTELLIGENCE_COLLECTIVE INTELLIGENCE_CITOYENNE HUMANITAIRE SOLIDARITE ALTRUISME COOPERATION BIEN_COMMUN SOCIETE SCIENCES_SOCIALES SOCIOLOGIE ANTHROPOLOGIE DEMOGRAPHIE ECONOMIE FINANCE ENTREPRISE ENTREPRENEURIAT MANAGEMENT MARKETING COMMUNICATION EDUCATION PEDAGOGIE DROIT JUSTICE POLITIQUE GEOPOLITIQUE GOUVERNANCE POLITIQUES_PUBLIQUES ETHIQUE PHILOSOPHIE HISTOIRE ARCHEOLOGIE GEOGRAPHIE ENVIRONNEMENT CLIMAT ENERGIE ECOLOGIE DEVELOPPEMENT_DURABLE AGRICULTURE ALIMENTATION NUTRITION EAU METEOROLOGIE GEOLOGIE MINERALOGIE ASTRONOMIE ESPACE TRANSPORT URBANISME HABITAT SECURITE DEFENSE CULTURE ART MUSIQUE LITTERATURE LANGAGE LINGUISTIQUE SPORT PROSPECTIVE SYSTEMES_COMPLEXES ANALYSE_SYSTEMIQUE INTERDISCIPLINARITE TRANSDISCIPLINARITE A_VERIFIER".split(" ").map(x=>"#"+x);
+const chemin=p=>(p.dom?[p.dom]:sorte(p.type).c).concat(String((p.date||today()).slice(0,4)));
+/* envoi au Drive de la personne (script installé une fois sur son compte) */
+const driveOk=()=>/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(D.ent.drive||"");
+const b64=b=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=ko;r.readAsDataURL(b)});
+async function versDrive(p,silence){
+  if(!driveOk())return false;
+  const b=await getF(p.id).catch(()=>null);if(!b)return false;
+  const c=cli(p.c);
+  try{
+    const r=await fetch(D.ent.drive,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({cle:D.ent.cle,chemin:chemin(p),nom:nomFichier(p).replace(/^/,(p.date||"")+" "),mime:p.mime,note:[c?.nom,p.note].filter(Boolean).join(" · "),data:await b64(b)})});
+    const j=await r.json();if(!j.ok)throw new Error(j.erreur);
+    p.drive={url:j.url,quand:today()};save();if(!silence)toast("Rangé dans votre Drive.");return true;
+  }catch(e){if(!silence)toast("Pas envoyé pour l'instant (réseau ?). On réessaiera tout seul.");return false}
+}
+async function rattrapage(){if(!driveOk()||!navigator.onLine)return;for(const p of D.papiers.filter(x=>!x.drive))await versDrive(p,true)}
 const db=new Promise((ok,ko)=>{try{const q=indexedDB.open("carnet-pro-papiers",1);q.onupgradeneeded=()=>q.result.createObjectStore("f");q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)}catch(e){ko(e)}});
 const idb=async(mode,fn)=>{const d=await db;return new Promise((ok,ko)=>{const t=d.transaction("f",mode);const r=fn(t.objectStore("f"));t.oncomplete=()=>ok(r?.result);t.onerror=()=>ko(t.error)})};
 const putF=(id,blob)=>idb("readwrite",s=>s.put(blob,id));
@@ -242,31 +277,36 @@ async function thumbs(){for(const im of document.querySelectorAll("img[data-f]")
 async function ajoutPapiers(files){
   if(!files.length)return;let last;
   for(const f of files){const id=uid();const b=await reduire(f);try{await putF(id,b)}catch{toast("Le téléphone refuse de garder cette photo.");return}
-    last={id,type:V.ptype||"facture",titre:"",c:V.pc||"",date:today(),mime:b.type||"image/jpeg",note:""};D.papiers.push(last)}
+    last={id,type:V.ptype||"facture_recue",titre:"",c:V.pc||"",date:today(),mime:b.type||"image/jpeg",note:""};D.papiers.push(last)}
   save();toast(files.length>1?files.length+" papiers ajoutés.":"Papier ajouté.");go("papierVue",{id:last.id});
+  if(driveOk())for(const p of D.papiers.filter(x=>!x.drive))await versDrive(p,true).then(ok=>{if(ok&&V.v==="papierVue")draw()});
 }
 S.papiers=()=>{
   bar("Mes papiers");
-  const f=V.pf||"";const l=D.papiers.filter(p=>!f||p.type===f).sort((a,b)=>b.date.localeCompare(a.date));
+  const f=V.pf||"";const l=D.papiers.filter(p=>!f||(ANCIENS[p.type]||p.type)===f).sort((a,b)=>b.date.localeCompare(a.date));
   setTimeout(thumbs);
   return `<p class="muted">Prenez en photo une facture, un contrat, une note écrite à la main. La photo est rangée ici, avec le client.</p>
-  <label>C'est quoi ?<select id="f_ptype">${Object.entries(TYPES_P).map(([k,v])=>`<option value="${k}" ${k===(V.ptype||"facture")?"selected":""}>${v}</option>`).join("")}</select></label>
+  <label>C'est quoi ?<select id="f_ptype">${Object.entries(SORTES).map(([k,v])=>`<option value="${k}" ${k===(V.ptype||"facture_recue")?"selected":""}>${esc(v.l)}</option>`).join("")}</select></label>
   <div class="acts"><button data-act="photo">${I.cam} Prendre en photo</button><button class="ghost" data-act="galerie">Choisir dans mes photos</button></div>
-  <label>Afficher<select id="f_pf"><option value="">Tous les papiers</option>${Object.entries(TYPES_P).map(([k,v])=>`<option value="${k}" ${k===f?"selected":""}>${v}</option>`).join("")}</select></label>
-  <div class="thumbs">${l.map(p=>{const c=cli(p.c);return `<button data-act="voirPapier" data-id="${p.id}">${p.mime==="application/pdf"?`<span style="aspect-ratio:3/4;display:grid;place-items:center">PDF</span>`:`<img data-f="${p.id}" alt="">`}<span><strong>${esc(p.titre||TYPES_P[p.type])}</strong><br>${esc(c?c.nom:"")} ${esc(court(p.date))}</span></button>`}).join("")}</div>
+  <label>Afficher<select id="f_pf"><option value="">Tous les papiers</option>${Object.entries(SORTES).map(([k,v])=>`<option value="${k}" ${k===f?"selected":""}>${esc(v.l)}</option>`).join("")}</select></label>
+  <div class="thumbs">${l.map(p=>{const c=cli(p.c);return `<button data-act="voirPapier" data-id="${p.id}">${p.mime==="application/pdf"?`<span style="aspect-ratio:3/4;display:grid;place-items:center">PDF</span>`:`<img data-f="${p.id}" alt="">`}<span><strong>${esc(p.titre||TYPES_P[p.type])}</strong><br>${esc(c?c.nom:"")} ${esc(court(p.date))}${p.drive?" · dans Drive":""}</span></button>`}).join("")}</div>
   ${l.length?"":`<p class="muted">Aucun papier pour l'instant.</p>`}`;
 };
 S.papierVue=()=>{
   const p=(D.papiers||[]).find(x=>x.id===V.id);if(!p)return go("papiers");bar(p.titre||TYPES_P[p.type]);setTimeout(thumbs);
   return `${p.mime==="application/pdf"?`<p class="muted">Document PDF.</p>`:`<img class="big-img" data-f="${p.id}" alt="${esc(TYPES_P[p.type])}">`}
   <label>Nom du papier<input id="p_titre" value="${esc(p.titre)}" placeholder="Ex. : contrat cuisine Martin"></label>
-  <label>C'est quoi ?<select id="p_type">${Object.entries(TYPES_P).map(([k,v])=>`<option value="${k}" ${k===p.type?"selected":""}>${v}</option>`).join("")}</select></label>
+  <label>C'est quoi ?<select id="p_type">${Object.entries(SORTES).map(([k,v])=>`<option value="${k}" ${k===(ANCIENS[p.type]||p.type)?"selected":""}>${esc(v.l)}</option>`).join("")}</select></label>
   <label>Client<select id="p_c"><option value="">— Aucun —</option>${D.clients.slice().sort((a,b)=>a.nom.localeCompare(b.nom)).map(c=>`<option value="${c.id}" ${c.id===p.c?"selected":""}>${esc(c.nom)}</option>`).join("")}</select></label>
   <label>Date<input type="date" id="p_date" value="${esc(p.date)}"></label>
   <label>Note<textarea id="p_note">${esc(p.note)}</textarea></label>
+  <details><summary class="muted">Classement précis (liste complète des domaines)</summary><label>Domaine<select id="p_dom"><option value="">Automatique d'après la sorte de papier</option>${DOMAINES.map(d=>`<option ${d===p.dom?"selected":""}>${d}</option>`).join("")}</select></label></details>
+  <p class="muted">Rangé dans : <strong>${esc(chemin(p).join(" › "))}</strong></p>
   <button data-act="savePapier">Enregistrer</button>
-  <h2>Mettre à l'abri</h2><p class="muted">« Envoyer » ouvre le menu du téléphone : choisissez Drive pour le ranger dans votre Google Drive, ou un mail, ou WhatsApp.</p>
-  <div class="acts"><button data-act="partager">Envoyer vers Drive…</button><button class="ghost" data-act="telecharger">Enregistrer sur le téléphone</button></div>
+  <h2>Mettre à l'abri</h2>
+  ${p.drive?`<p class="card">Déjà rangé dans votre Google Drive. <a href="${esc(p.drive.url)}">Voir dans Drive</a></p>`:driveOk()?`<button data-act="driveUn">Ranger dans mon Drive</button>`:`<p class="muted">Pour que vos papiers se rangent tout seuls dans votre Google Drive, demandez à votre accompagnatrice de régler « Mon Google Drive » dans Mon entreprise.</p>`}
+  <p class="muted">Vous pouvez aussi l'envoyer par le menu du téléphone (mail, WhatsApp, Drive…).</p>
+  <div class="acts"><button class="ghost" data-act="partager">Envoyer…</button><button class="ghost" data-act="telecharger">Enregistrer sur le téléphone</button></div>
   <button class="danger" data-act="delPapier">Supprimer ce papier</button>`;
 };
 const nomFichier=p=>((p.titre||TYPES_P[p.type])+" "+p.date).replace(/[^\p{L}\p{N} _-]/gu,"").trim().replace(/ +/g,"-")+(p.mime==="application/pdf"?".pdf":".jpg");
@@ -312,6 +352,8 @@ const A={
  saveEnt(){keepEnt();if(!D.ent.nom){toast("Écrivez le nom de l'entreprise.");return}save();toast("Enregistré.");go("accueil")},
  export(){const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="carnet-pro-sauvegarde-"+today()+".json";document.body.append(a);a.click();a.remove();toast("Sauvegarde prête (dossier Téléchargements).")},
  import(){$("fileIn").click()},
+ async driveUn(){const p=D.papiers.find(x=>x.id===V.id);if(await versDrive(p))draw()},
+ async testDrive(){keepEnt();save();if(!driveOk()){toast("L'adresse doit finir par /exec.");return}try{const r=await fetch(D.ent.drive,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({cle:D.ent.cle,test:true})});const j=await r.json();toast(j.ok?"Le Drive répond : c'est bon.":"Le Drive refuse : "+(j.erreur||"erreur"))}catch{toast("Pas de réponse du Drive. Vérifiez l'adresse.")}},
  async installer(){if(!promptInstall)return;promptInstall.prompt();const r=await promptInstall.userChoice.catch(()=>({}));promptInstall=null;toast(r.outcome==="accepted"?"L'appli est installée.":"D'accord, plus tard.");draw()},
  demo(){const t=today(),c1=uid(),c2=uid();D={...vide(),ent:{nom:"Dupont Plomberie",metier:"Plombier chauffagiste",siret:"123 456 789 00012",tva:"franchise",adresse:"8 rue des Ajoncs\n44600 Saint-Nazaire",tel:"06 12 34 56 78",email:"dupont.plomberie@exemple.fr"},
   cat:[{l:"Déplacement",u:"forfait",p:30},{l:"Main-d'œuvre",u:"heure",p:45},{l:"Remplacement d'un chauffe-eau 200 L",u:"forfait",p:780},{l:"Débouchage",u:"forfait",p:90}],
@@ -321,17 +363,17 @@ const A={
   compteur:{[new Date().getFullYear()]:1}};save();toast("Exemple chargé.");go("accueil")},
  effacer(){if(V.sure!==1){V.sure=1;toast("Touchez encore une fois pour tout effacer.");return}V.sure=0;D=vide();save();idb("readwrite",s=>s.clear()).catch(()=>{});toast("Tout est effacé.");go("accueil")},
  photoCli(b){V.pc=b.dataset.c;V.ptype="contrat";$("camIn").click()},
- photo(){V.pc="";V.ptype=val("f_ptype")||"facture";$("camIn").click()},
- galerie(){V.ptype=val("f_ptype")||"facture";$("galIn").click()},
+ photo(){V.pc="";V.ptype=val("f_ptype")||"facture_recue";$("camIn").click()},
+ galerie(){V.ptype=val("f_ptype")||"facture_recue";$("galIn").click()},
  voirPapier(b){go("papierVue",{id:b.dataset.id})},
- savePapier(){const p=D.papiers.find(x=>x.id===V.id);Object.assign(p,{titre:val("p_titre"),type:val("p_type"),c:val("p_c"),date:val("p_date")||p.date,note:val("p_note")});save();toast("Enregistré.");go("papiers")},
+ savePapier(){const p=D.papiers.find(x=>x.id===V.id);Object.assign(p,{titre:val("p_titre"),type:val("p_type"),c:val("p_c"),date:val("p_date")||p.date,note:val("p_note"),dom:val("p_dom")});save();toast("Enregistré.");go("papiers")},
  async partager(){const p=D.papiers.find(x=>x.id===V.id);const b=await getF(p.id).catch(()=>null);if(!b){toast("Photo introuvable.");return}const f=new File([b],nomFichier(p),{type:p.mime});
   if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:f.name});toast("Envoyé.")}catch(e){if(e?.name!=="AbortError")toast("Envoi impossible ici. Utilisez « Enregistrer sur le téléphone ».")}}else toast("Ce téléphone ne permet pas l'envoi direct. Utilisez « Enregistrer sur le téléphone ».")},
  async telecharger(){const p=D.papiers.find(x=>x.id===V.id);const b=await getF(p.id).catch(()=>null);if(!b)return;const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nomFichier(p);document.body.append(a);a.click();a.remove();toast("Enregistré dans Téléchargements.")},
  async delPapier(){const id=V.id;D.papiers=D.papiers.filter(x=>x.id!==id);save();await delF(id).catch(()=>{});toast("Papier supprimé.");go("papiers")}
 };
 function keepDevis(){const d=V.edit;if(!d||!$("f_obj"))return;d.c=val("f_c");d.obj=val("f_obj")}
-function keepEnt(){if(!$("e_nom"))return;for(const k of["nom","metier","siret","tva","adresse","tel","email"])D.ent[k]=val("e_"+k)}
+function keepEnt(){if(!$("e_nom"))return;for(const k of["nom","metier","siret","tva","adresse","tel","email","drive","cle"])D.ent[k]=val("e_"+k)}
 document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
  if(b.dataset.go){keepEnt();go(b.dataset.go);return}
@@ -359,6 +401,7 @@ document.addEventListener("change",e=>{
 $("galIn").addEventListener("change",e=>{ajoutPapiers([...e.target.files]);e.target.value=""});
 $("fileIn").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o.ent||!Array.isArray(o.clients))throw 0;D={...vide(),...o};save();toast("Sauvegarde restaurée.");go("accueil")}catch{toast("Ce fichier n'est pas une sauvegarde du carnet.")}e.target.value=""});
 if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+addEventListener("online",rattrapage);setTimeout(rattrapage,3000);
 const start=d=>{if(location.hash==="#demo"&&!D.ent.nom){A.demo();return}if(d?.V)V=d.V;else{const h=location.hash.slice(1);if(["rdv","clients","devis","papiers","entreprise"].includes(h))V.v=h}draw()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }

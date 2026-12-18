@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relier le carnet au Google Drive</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#111,#f4f4f4);--line:light-dark(#d9d9d9,#333);--card:light-dark(#f4f4f4,#171717)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif}
+header{background:#b8f5d0;color:#0b0b0b;padding:20px 16px}header div,main{max-width:760px;margin:auto}
+h1{font:700 34px/1.05 "Space Grotesk",sans-serif;margin:0}main{padding:16px;display:grid;gap:14px}
+ol{display:grid;gap:10px;padding-inline-start:24px;margin:0}
+pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;font-size:13px;max-height:320px}
+button{font:600 17px Inter,sans-serif;min-height:52px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+code{background:var(--card);padding:1px 5px;border-radius:5px}
+</style></head><body>
+<header><div><h1>Relier le carnet au Google Drive</h1><p>Pour l'accompagnatrice, une seule fois par personne, sur un ordinateur de préférence. Ensuite, chaque papier photographié se range tout seul.</p></div></header>
+<main>
+<ol>
+<li>Connectez-vous au <strong>compte Google de la personne</strong>, puis ouvrez <a href="https://script.new">script.new</a>.</li>
+<li>Effacez tout, collez le script ci-dessous (bouton Copier), et remplacez <code>changez-moi</code> par une clé simple.</li>
+<li>Enregistrez, puis <strong>Déployer › Nouveau déploiement › Application Web</strong>. Exécuter en tant que : <em>moi</em>. Qui a accès : <em>Tout le monde</em>.</li>
+<li>Google demande une autorisation : c'est la personne qui la donne (Examiner les autorisations › son compte › Paramètres avancés › Accéder › Autoriser).</li>
+<li>Copiez l'adresse qui finit par <code>/exec</code>. Dans le carnet : <strong>Mon entreprise › Mon Google Drive</strong>, collez l'adresse et la clé, puis touchez « Vérifier la liaison ».</li>
+</ol>
+<p>Les papiers arrivent dans des dossiers du référentiel #DOMAINES à la racine du Drive, par exemple <code>#FINANCE › Factures reçues › 2026</code>. Le script ne touche à aucun autre fichier et ne supprime rien.</p>
+<button id="c" type="button">Copier le script</button><span id="m" role="status"></span>
+<pre id="s">/**
+ * Mon carnet pro : rangement automatique des papiers dans le Google Drive de la personne.
+ * À installer UNE fois, sur le compte Google de la personne (pas le vôtre) :
+ * 1. Ouvrir https://script.new (connecté au compte Google de la personne).
+ * 2. Tout effacer, coller ce fichier, Enregistrer.
+ * 3. Changer la CLE ci-dessous (un mot de passe simple, à recopier dans l&#x27;appli).
+ * 4. Déployer &gt; Nouveau déploiement &gt; Application Web : « Exécuter en tant que : moi »,
+ *    « Qui a accès : Tout le monde ». Autoriser (c&#x27;est la personne qui clique).
+ * 5. Copier l&#x27;adresse qui finit par /exec dans l&#x27;appli : Mon entreprise &gt; Mon Google Drive.
+ * Les papiers arrivent dans des dossiers #DOMAINE à la racine du Drive, puis par sorte et par année.
+ * Ce script ne lit, ne modifie et ne supprime aucun autre fichier.
+ */
+const CLE = &#x27;changez-moi&#x27;;
+
+function doPost(e) {
+  try {
+    const d = JSON.parse(e.postData.contents);
+    if (d.cle !== CLE) return rep({ ok: false, erreur: &#x27;Mauvaise clé&#x27; });
+    if (d.test) return rep({ ok: true, test: true });
+    let dossier = DriveApp.getRootFolder();
+    (d.chemin || [&#x27;#A_VERIFIER&#x27;]).forEach(nom =&gt; {
+      nom = String(nom).slice(0, 80);
+      const it = dossier.getFoldersByName(nom);
+      dossier = it.hasNext() ? it.next() : dossier.createFolder(nom);
+    });
+    const blob = Utilities.newBlob(Utilities.base64Decode(d.data), d.mime || &#x27;image/jpeg&#x27;, String(d.nom || &#x27;papier.jpg&#x27;).slice(0, 120));
+    const f = dossier.createFile(blob);
+    if (d.note) f.setDescription(String(d.note).slice(0, 500));
+    return rep({ ok: true, url: f.getUrl(), dossier: dossier.getUrl() });
+  } catch (err) {
+    return rep({ ok: false, erreur: String(err) });
+  }
+}
+function rep(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+</pre>
+</main>
+<script>document.getElementById("c").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(document.getElementById("s").textContent);document.getElementById("m").textContent=" Copié."}catch{document.getElementById("m").textContent=" Copie impossible : sélectionnez le texte."}})</script>
+</body></html>

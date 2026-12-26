@@ -12,3 +12,7 @@ En ligne : https://analscopie.github.io/outils-pro/
 
 Les données restent dans le navigateur de l'appareil (localStorage, IndexedDB pour les photos).
 Pour mettre à jour le carnet installé sur les téléphones, changer le numéro de version dans `carnet-pro/sw.js`.
+
+## jeu-aliments
+
+« Miam ou poubelle », jeu pour les petits (PWA) : trois photos de l'enfant, des aliments qui défilent, à donner à manger ou à jeter. Les photos restent sur l'appareil. À chaque mise à jour, changer le numéro de version dans `jeu-aliments/sw.js`.

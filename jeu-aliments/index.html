@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Cette règle interdit à la page d'envoyer quoi que ce soit ailleurs que sur son propre site : les photos restent sur l'appareil. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Miam ou poubelle</title>
+<meta name="description" content="Un jeu pour les petits : donner les bons aliments à manger, jeter les autres. Avec trois photos de l'enfant, qui restent sur l'appareil.">
+<meta name="theme-color" content="#FFCB2E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Miam">
+<link rel="stylesheet" href="jeu.css">
+</head>
+<body>
+
+<main id="accueil" class="ecran">
+  <h1>Miam<span> ou </span>poubelle</h1>
+  <div class="table">
+    <div class="assiette" id="assiette-accueil"><img alt="" id="visage-accueil"></div>
+  </div>
+  <div class="joueurs" id="joueurs" role="group" aria-label="Qui joue ?"></div>
+  <button class="gros" id="jouer">Jouer</button>
+  <button class="lien" id="vers-parents">Coin des parents</button>
+</main>
+
+<main id="jeu" class="ecran" hidden>
+  <header class="barre">
+    <button class="rond" id="quitter" aria-label="Revenir à l'accueil"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+    <div class="points" id="points" role="img"></div>
+    <button class="rond" id="son" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="ondes" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="barre-son" d="m16.5 9.5 5 5m0-5-5 5"/></svg></button>
+  </header>
+  <div class="nappe" id="nappe"></div>
+  <div class="scene">
+    <div class="couvert">
+      <button class="assiette" id="bouche" aria-label="Donner à manger">
+        <img data-v="sourire" alt=""><img data-v="ouvert" alt=""><img data-v="beurk" alt="">
+      </button>
+    </div>
+    <button class="poubelle" id="poubelle" aria-label="Jeter à la poubelle">
+      <svg viewBox="0 0 140 160"><g class="couvercle"><path d="M56 18v-6q0-6 6-6h16q6 0 6 6v6" fill="none" stroke="#1C5B33" stroke-width="7"/><rect x="12" y="18" width="116" height="20" rx="10" fill="#1C5B33"/></g><path d="M22 46h96l-9 100q-1 10-11 10H42q-10 0-11-10z" fill="#2F8F4E"/><g stroke="#1C5B33" stroke-width="7" stroke-linecap="round"><path d="m50 68 4 66M70 68v66M90 68l-4 66"/></g></svg>
+    </button>
+  </div>
+  <p class="bulle" id="bulle" aria-live="polite"></p>
+  <div id="aliments"></div>
+</main>
+
+<main id="fin" class="ecran" hidden>
+  <h2>Bravo !</h2>
+  <div class="table"><div class="assiette"><img alt="" id="visage-fin"></div></div>
+  <div class="bilan"><section><h3>Mangé</h3><div id="bilan-bon"></div></section><section><h3>Jeté</h3><div id="bilan-jeter"></div></section></div>
+  <button class="gros" id="rejouer">Encore</button>
+  <button class="lien" id="fin-accueil">Accueil</button>
+</main>
+
+<main id="photo" class="ecran" hidden>
+  <header class="barre"><button class="rond" id="photo-retour" aria-label="Annuler les photos"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><p id="photo-etape"></p></header>
+  <div class="consigne"><img alt="" id="photo-modele"><h2 id="photo-titre"></h2></div>
+  <div class="cadre" id="cadre"><video id="video" playsinline muted hidden></video><canvas id="toile" width="640" height="640" hidden></canvas><i class="repere" aria-hidden="true"></i></div>
+  <p class="aide" id="photo-aide"></p>
+  <label class="zoom" id="zone-zoom" hidden>Taille <input type="range" id="zoom" min="1" max="4" step="0.01" value="1"></label>
+  <div class="actions" id="act-prise">
+    <button class="gros" id="declencher">Photographier</button>
+    <button class="moyen" id="tourner">Changer de caméra</button>
+    <button class="moyen" id="choisir">Choisir une image</button>
+  </div>
+  <div class="actions" id="act-reglage" hidden>
+    <button class="gros" id="valider">C'est bon</button>
+    <button class="moyen" id="refaire">Refaire</button>
+  </div>
+  <input type="file" accept="image/*" id="fichier" hidden>
+</main>
+
+<main id="parents" class="ecran" hidden>
+  <header class="barre"><button class="rond" id="parents-retour" aria-label="Revenir à l'accueil"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h2>Coin des parents</h2></header>
+  <div class="feuille">
+    <section><h3>Installer sur l'appareil</h3>
+      <button class="moyen" id="installer" hidden>Installer le jeu</button>
+      <p id="installer-aide"></p>
+      <button class="moyen" id="partager">Envoyer le lien du jeu</button></section>
+    <section><h3>Les photos</h3>
+      <p>Elles restent dans cet appareil et ne sont envoyées nulle part. Envoyer le lien du jeu n'envoie pas les photos.</p>
+      <div id="liste-enfants"></div>
+      <button class="moyen" id="ajouter">Ajouter un enfant</button></section>
+    <section><h3>Le rythme</h3>
+      <div class="choix" id="rythme" role="radiogroup" aria-label="Rythme"></div></section>
+    <section><h3>Les aliments</h3>
+      <p>Touchez un aliment pour le changer de groupe. À vous de décider ce qui se mange chez vous.</p>
+      <h4 class="t-bon">À manger</h4><div class="grille" id="g-bon"></div>
+      <h4 class="t-jeter">À jeter</h4><div class="grille" id="g-jeter"></div>
+      <h4>Pas dans le jeu</h4><div class="grille" id="g-non"></div>
+      <button class="lien" id="defaut">Remettre la liste de départ</button></section>
+    <p class="credits">Dessins des aliments : Noto Emoji (Google, licence Apache 2.0). Police : Grandstander (licence OFL).</p>
+  </div>
+</main>
+
+<dialog id="confirme"><p id="confirme-texte"></p><div class="actions"><button class="moyen" id="conf-non">Garder</button><button class="moyen danger" id="conf-oui">Supprimer</button></div></dialog>
+<script src="jeu.js"></script>
+</body>
+</html>

@@ -7,6 +7,15 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <title>Miam ou poubelle</title>
 <meta name="description" content="Un jeu pour les petits : donner les bons aliments à manger, jeter les autres. Avec trois photos de l'enfant, qui restent sur l'appareil.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Miam ou poubelle">
+<meta property="og:description" content="Donne les bons aliments à manger, jette les autres ! De 2 à 5 ans. Gratuit, sans publicité, les photos restent sur votre appareil.">
+<meta property="og:url" content="https://analscopie.github.io/outils-pro/jeu-aliments/">
+<meta property="og:image" content="https://analscopie.github.io/outils-pro/jeu-aliments/apercu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFCB2E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -81,13 +90,19 @@
       <button class="moyen" id="installer" hidden>Installer le jeu</button>
       <p id="installer-aide"></p>
       <button class="moyen" id="partager">Envoyer le lien du jeu</button></section>
+    <section><h3>Pour quel âge ?</h3>
+      <p>Conseillé de 2 à 5 ans. Pour les plus petits : une partie courte, des aliments qui attendent sur la nappe, et « seulement ce qui ne se mange pas » à jeter.</p></section>
     <section><h3>Les photos</h3>
       <p>Elles restent dans cet appareil et ne sont envoyées nulle part. Envoyer le lien du jeu n'envoie pas les photos.</p>
       <div id="liste-enfants"></div>
       <button class="moyen" id="ajouter">Ajouter un enfant</button></section>
     <section><h3>Le rythme</h3>
       <div class="choix" id="rythme" role="radiogroup" aria-label="Rythme"></div></section>
-    <section><h3>Les aliments</h3>
+    <section><h3>La durée</h3>
+      <div class="choix" id="duree" role="radiogroup" aria-label="Durée d'une partie"></div></section>
+    <section><h3>Qu'est-ce qu'on jette ?</h3>
+      <div class="choix" id="listes" role="radiogroup" aria-label="Ce qu'on jette"></div></section>
+    <section><h3>Les aliments un par un</h3>
       <p>Touchez un aliment pour le changer de groupe. À vous de décider ce qui se mange chez vous.</p>
       <h4 class="t-bon">À manger</h4><div class="grille" id="g-bon"></div>
       <h4 class="t-jeter">À jeter</h4><div class="grille" id="g-jeter"></div>

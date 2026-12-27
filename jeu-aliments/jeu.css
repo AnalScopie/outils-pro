@@ -34,8 +34,8 @@ h3{font-weight:850;font-size:22px}
 /* Le jeu */
 #jeu{height:100dvh;overflow:hidden;justify-content:flex-start;gap:12px;user-select:none;-webkit-user-select:none;position:relative;touch-action:none}
 #jeu .barre{justify-content:space-between}
-.points{display:flex;flex-wrap:wrap;gap:min(1.5vw,7px);justify-content:center}
-.points i{width:min(2.7vw,13px);height:min(2.7vw,13px);border-radius:50%;background:#fff}
+.points{display:flex;flex-wrap:wrap;gap:min(1.2vw,7px);justify-content:center}
+.points i{width:min(2.4vw,13px);height:min(2.4vw,13px);border-radius:50%;background:#fff}
 .points i.fait{background:var(--tomate)}
 .nappe{--c:22px;align-self:stretch;margin:0 -16px;height:clamp(96px,17dvh,150px);flex:none;background-color:#fff;background-image:linear-gradient(rgba(217,64,43,.5) 50%,transparent 0),linear-gradient(90deg,rgba(217,64,43,.5) 50%,transparent 0);background-size:var(--c) var(--c);border-block:5px solid var(--tomate)}
 .scene{flex:1;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;min-height:0}

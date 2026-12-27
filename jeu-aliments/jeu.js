@@ -9,14 +9,17 @@ const LISTE=[
 ["socks","la chaussette","Chaussette","non"],["soap","le savon","Savon","non"],["battery","la pile","Pile","non"],["soccer-ball","le ballon","Ballon","non"],["key","la clé","Clé","non"]
 ].map(([id,voix,nom,g])=>({id,voix,nom,g,src:`aliments/${id}.svg`}));
 const RYTHMES={attente:"Ils attendent sur la nappe",lent:"Ils défilent doucement",vite:"Ils défilent vite"};
-const PARTIE=12;
+const DUREES={6:"Courte : 6 aliments",12:"Normale : 12 aliments"};
+/* Deux listes toutes prêtes ; les changements un par un restent possibles ensuite */
+const OBJETS=LISTE.filter(a=>a.g==="non").map(a=>a.id);
+const LISTES={sucre:["Les sucreries et le gras",{}],objets:["Seulement ce qui ne se mange pas (savon, pile, chaussette…)",Object.fromEntries(LISTE.filter(a=>a.g!=="bon").map(a=>[a.id,OBJETS.includes(a.id)?"jeter":"non"]))]};
 const DESSIN={ouvert:"visage-ouvert.svg",sourire:"visage-sourire.svg",beurk:"visage-beurk.svg"};
 
 /* ---------- Réglages et photos, gardés sur l'appareil ---------- */
 const CLE="miam-reglages";
-let R={rythme:"lent",son:true,groupes:{},joueur:"dessin"};
+let R={rythme:"lent",duree:12,son:true,groupes:{},joueur:"dessin"};
 try{R={...R,...JSON.parse(localStorage.getItem(CLE)||"{}")}}catch{}
-if(!RYTHMES[R.rythme])R.rythme="lent";
+if(!RYTHMES[R.rythme])R.rythme="lent";if(!DUREES[R.duree])R.duree=12;
 const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(R))}catch{}};
 const groupe=a=>R.groupes[a.id]||a.g;
 const base=new Promise((ok,ko)=>{try{const q=indexedDB.open("miam-photos",1);q.onupgradeneeded=()=>q.result.createObjectStore("enfants",{keyPath:"id"});q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)}catch(e){ko(e)}});
@@ -53,7 +56,7 @@ let P=null,boucle=0,tBulle=0,tVisage=0;
 const melange=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function tirage(){
   const bon=melange(LISTE.filter(a=>groupe(a)==="bon")),jet=melange(LISTE.filter(a=>groupe(a)==="jeter"));
-  let nj=Math.min(jet.length,PARTIE>>1),nb=Math.min(bon.length,PARTIE-nj);nj=Math.min(jet.length,PARTIE-nb);
+  const n=+R.duree;let nj=Math.min(jet.length,n>>1),nb=Math.min(bon.length,n-nj);nj=Math.min(jet.length,n-nb);
   return melange([...bon.slice(0,nb),...jet.slice(0,nj)])}
 function mesures(){if(!P)return;const j=$("jeu").getBoundingClientRect(),n=$("nappe").getBoundingClientRect(),b=$("bouche").getBoundingClientRect(),p=$("poubelle").getBoundingClientRect();
   P.L=j.width;P.t=Math.min(n.height*.8,j.width*.27,128);P.y=n.top-j.top+n.height/2;P.dx=j.left;P.dy=j.top;
@@ -189,7 +192,10 @@ function parents(){
   installation();$("partager").textContent="Envoyer le lien du jeu";
   $("liste-enfants").replaceChildren(...enfants.map((e,i)=>{const d=document.createElement("div");["ouvert","sourire","beurk"].forEach(k=>{const im=new Image;im.src=e.v[k];im.alt="";d.append(im)});const b=document.createElement("button");b.className="lien";b.textContent="Supprimer";b.setAttribute("aria-label",`Supprimer les photos de l'enfant ${i+1}`);
     b.onclick=()=>{$("confirme-texte").textContent="Supprimer ces trois photos du jeu ?";$("confirme").showModal();$("conf-oui").onclick=async()=>{$("confirme").close();try{await magasin("readwrite",s=>s.delete(e.id))}catch{}Object.values(e.v).forEach(u=>URL.revokeObjectURL(u));await charger();garder();parents()}};d.append(b);return d}));
-  $("rythme").replaceChildren(...Object.entries(RYTHMES).map(([k,t])=>{const b=document.createElement("button");b.setAttribute("role","radio");b.setAttribute("aria-checked",R.rythme===k);b.textContent=t;b.onclick=()=>{R.rythme=k;garder();parents()};return b}));
+  const choix=(id,l,actif,f)=>$(id).replaceChildren(...l.map(([k,t])=>{const b=document.createElement("button");b.setAttribute("role","radio");b.setAttribute("aria-checked",actif(k));b.textContent=t;b.onclick=()=>{f(k);garder();parents();[...$(id).children].find(x=>x.textContent===t).focus({preventScroll:true})};return b}));
+  choix("rythme",Object.entries(RYTHMES),k=>R.rythme===k,k=>R.rythme=k);
+  choix("duree",Object.entries(DUREES),k=>+R.duree===+k,k=>R.duree=+k);
+  choix("listes",Object.entries(LISTES).map(([k,l])=>[k,l[0]]),k=>LISTE.every(a=>groupe(a)===(LISTES[k][1][a.id]||a.g)),k=>R.groupes={...LISTES[k][1]});
   const suite={bon:"jeter",jeter:"non",non:"bon"};
   for(const g of["bon","jeter","non"])$("g-"+g).replaceChildren(...LISTE.filter(a=>groupe(a)===g).map(a=>{const b=document.createElement("button"),i=new Image;i.src=a.src;i.alt="";b.append(i,a.nom);b.onclick=()=>{R.groupes[a.id]=suite[g];garder();parents()};return b}))}
 $("conf-non").onclick=()=>$("confirme").close();

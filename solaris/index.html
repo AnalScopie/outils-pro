@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Solaris, le puzzle des planètes</title>
+<meta name="description" content="Un jeu pour les enfants dès 4 ans : glisser chaque planète sur son chemin autour du Soleil, puis les regarder tourner. Gratuit, sans publicité.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Solaris, le puzzle des planètes">
+<meta property="og:description" content="Range les planètes autour du Soleil ! Dès 4 ans avec aide, dès 7 ans sans aide. Gratuit, sans publicité.">
+<meta property="og:url" content="https://analscopie.github.io/outils-pro/solaris/">
+<meta property="og:image" content="https://analscopie.github.io/outils-pro/solaris/apercu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#140c34">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Solaris">
+<link rel="stylesheet" href="solaris.css">
+<link rel="modulepreload" href="three.module.min.js">
+</head>
+<body>
+<div id="fond"></div>
+<div id="socle" hidden></div>
+<canvas id="ciel" aria-hidden="true"></canvas>
+
+<main id="accueil" class="ecran">
+  <div class="titre"><h1>Solaris</h1><p>Range les planètes autour du Soleil</p></div>
+  <div class="vue"></div>
+  <div class="choix">
+    <button class="gros" data-aide="1">Jouer avec aide<small>dès 4 ans</small></button>
+    <button class="gros clair" data-aide="0">Jouer sans aide<small>dès 7 ans</small></button>
+    <button class="lien" id="vers-parents">Coin des parents</button>
+  </div>
+</main>
+
+<main id="jeu" class="ecran" hidden>
+  <div id="plan"></div>
+  <header class="barre">
+    <button class="rond" id="quitter" aria-label="Revenir à l'accueil"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+    <button class="rond son" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="ondes" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="muet" d="m16.5 9.5 5 5m0-5-5 5"/></svg></button>
+  </header>
+  <p class="bulle" id="bulle" aria-live="polite"></p>
+  <div id="plateau" role="group" aria-label="Les planètes à placer"></div>
+</main>
+
+<main id="fin" class="ecran" hidden>
+  <div class="vue"></div>
+  <header class="barre">
+    <button class="rond" id="fin-accueil" aria-label="Revenir à l'accueil"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+    <button class="rond son" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="ondes" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="muet" d="m16.5 9.5 5 5m0-5-5 5"/></svg></button>
+  </header>
+  <div class="carte">
+    <h2 id="fin-titre">Bravo !</h2>
+    <p id="fin-texte" aria-live="polite"></p>
+    <div id="noms" role="group" aria-label="Choisir une planète"></div>
+    <button class="gros" id="rejouer">Encore</button>
+  </div>
+</main>
+
+<main id="parents" class="ecran" hidden>
+  <header class="barre"><button class="rond" id="parents-retour" aria-label="Revenir à l'accueil"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h2>Coin des parents</h2></header>
+  <div class="feuille">
+    <section><h3>Partager</h3><p>Le jeu est gratuit et sans publicité. Il n'enregistre rien sur votre enfant.</p><button class="moyen" id="partager">Envoyer le lien du jeu</button></section>
+    <section><h3>Installer sur l'appareil</h3><button class="moyen" id="installer" hidden>Installer le jeu</button><p id="installer-aide"></p></section>
+    <section><h3>Pour quel âge ?</h3>
+      <p><b>Avec aide, dès 4 ans.</b> Le bon chemin s'allume, l'enfant y glisse la planète et entend son nom.</p>
+      <p><b>Sans aide, dès 7 ans.</b> L'enfant cherche l'ordre des planètes. S'il se trompe, le jeu lui dit « plus près » ou « plus loin » du Soleil. Après deux erreurs, le bon chemin s'allume.</p></section>
+    <section><h3>Ce qui est vrai, ce qui est simplifié</h3>
+      <p>L'ordre des planètes est exact, et celles qui sont près du Soleil tournent bien plus vite que les autres. Les tailles et les distances ne sont pas à l'échelle : en vrai, Neptune est environ 77 fois plus loin du Soleil que Mercure, et elle ne tiendrait pas sur l'écran.</p></section>
+    <p class="credits">Les planètes sont dessinées pour ce jeu, ce ne sont pas des photos. Contours des continents : Natural Earth (domaine public). 3D : three.js (licence MIT). Police : Grandstander (licence OFL).</p>
+  </div>
+</main>
+<noscript>Ce jeu a besoin de JavaScript.</noscript>
+<script type="module" src="solaris.js"></script>
+</body>
+</html>

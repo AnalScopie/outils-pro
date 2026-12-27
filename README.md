@@ -16,3 +16,7 @@ Pour mettre à jour le carnet installé sur les téléphones, changer le numéro
 ## jeu-aliments
 
 « Miam ou poubelle », jeu pour les petits (PWA) : trois photos de l'enfant, des aliments qui défilent, à donner à manger ou à jeter. Les photos restent sur l'appareil. À chaque mise à jour, changer le numéro de version dans `jeu-aliments/sw.js`.
+
+## solaris
+
+« Solaris », puzzle du Système solaire pour les enfants (PWA) : glisser chaque planète sur son chemin, puis les regarder tourner. Deux niveaux : avec aide (dès 4 ans), sans aide (dès 7 ans). Nouvelle version, pensée pour le téléphone, du projet Lovable « Solar Orbit Puzzle ». À chaque mise à jour, changer le numéro de version dans `solaris/sw.js`.

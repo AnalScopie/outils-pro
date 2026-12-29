@@ -11,7 +11,7 @@ En ligne : https://analscopie.github.io/outils-pro/
 | `geometre/` | Calcul de surfaces et de matériaux | Rien |
 
 Les données restent dans le navigateur de l'appareil (localStorage, IndexedDB pour les photos).
-Pour mettre à jour le carnet installé sur les téléphones, changer le numéro de version dans `carnet-pro/sw.js`.
+Tous les outils s'installent sur téléphone et ordinateur (PWA). Après une mise à jour, changer le numéro de version dans le `sw.js` du dossier concerné.
 
 ## jeu-aliments
 

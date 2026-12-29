@@ -202,5 +202,10 @@ $("conf-non").onclick=()=>$("confirme").close();
 $("ajouter").onclick=()=>debutPhotos();
 $("defaut").onclick=()=>{R.groupes={};garder();parents()};
 
+/* Bouton « Installer » de l'accueil : installe tout de suite si le navigateur le permet, sinon montre comment faire */
+$("accueil-installer").hidden=matchMedia("(display-mode:standalone)").matches||!!navigator.standalone;
+addEventListener("appinstalled",()=>$("accueil-installer").hidden=true);
+$("accueil-installer").onclick=()=>{if(invite)return $("installer").onclick();montrer("parents");$("installer-aide").parentElement.scrollIntoView({block:"center"})};
+
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 charger().then(accueil);

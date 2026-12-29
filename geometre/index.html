@@ -6,6 +6,12 @@
 <title>Calcul de surfaces</title>
 <meta name="claude:search" content="Outil de métré simple pour calculer la surface d'un terrain, d'une pièce ou d'un mur à partir de mesures prises au mètre ruban. On additionne ou on retire des formes (rectangle, triangle par ses trois côtés, terrain à quatre côtés avec une diagonale, trapèze, disque) et on obtient m², ares, périmètre, croquis et quantité de matériaux avec chute. Calculateur de surface pour artisans et géomètres amateurs.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#b8f5d0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Surfaces">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#111,#f4f4f4);--mute:light-dark(#555,#b0b0b0);--line:light-dark(#d9d9d9,#333);--card:light-dark(#f4f4f4,#171717);--acc:#b8f5d0;--warn:light-dark(#a3290a,#ff9b7a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -133,5 +139,6 @@ $("reset").addEventListener("click",()=>{S={nom:"",chute:10,prix:"",formes:[{t:"
 drawList();
 }
 </script>
+<script src="installer.js"></script>
 </body>
 </html>

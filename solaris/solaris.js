@@ -187,5 +187,10 @@ $("installer").onclick=async()=>{if(!invite)return;invite.prompt();await invite.
 $("partager").onclick=async()=>{const url=new URL("./",location.href).href;try{if(navigator.share)await navigator.share({title:"Solaris, le puzzle des planètes",url});else{await navigator.clipboard.writeText(url);$("partager").textContent="Lien copié"}}catch(e){if(e.name!=="AbortError")$("partager").textContent=url}};
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&VOIX)speechSynthesis.cancel()});
 
+/* Bouton « Installer » de l'accueil : installe tout de suite si le navigateur le permet, sinon montre comment faire */
+$("accueil-installer").hidden=matchMedia("(display-mode:standalone)").matches||!!navigator.standalone;
+addEventListener("appinstalled",()=>$("accueil-installer").hidden=true);
+$("accueil-installer").onclick=()=>{if(invite)return $("installer").onclick();montrer("parents");$("installer-aide").parentElement.scrollIntoView({block:"center"})};
+
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 mesures();document.fonts?.ready.then(mesures);requestAnimationFrame(image1);

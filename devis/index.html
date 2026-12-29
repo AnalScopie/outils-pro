@@ -7,6 +7,12 @@
 <meta name="claude:search" content="Outil de devis à remplir pour une petite entreprise ou une micro-entreprise. On choisit des prestations dans un catalogue, on règle quantités et prix, et le devis se calcule et s'affiche prêt à imprimer. Générateur de devis duplicable : tous les réglages de l'entreprise tiennent dans un bloc en haut du fichier.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#b8f5d0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Devis">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#555,#aaa);--line:light-dark(#ddd,#333);--acc:#b8f5d0;--accInk:light-dark(#0b3d22,#b8f5d0);--paper:#fff;--paperInk:#111}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -186,5 +192,6 @@ const start=d=>{histo();load(d&&d.lines?d:store.get("brouillon",null)||blank())}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script>
+<script src="installer.js"></script>
 </body>
 </html>

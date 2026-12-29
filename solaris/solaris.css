@@ -79,3 +79,4 @@ h3{font-weight:850;font-size:22px}
 }
 @media (max-width:359px){.bulle{font-size:16px;max-width:calc(100% - 144px);padding:8px 12px 5px}#noms button{font-size:15px}.titre p{font-size:17px}}
 @media (orientation:portrait) and (max-height:640px){.carte{gap:6px;font-size:16px}.carte h2{font-size:24px}.carte .gros{font-size:21px;padding:11px 20px 8px}}
+.duo{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px}

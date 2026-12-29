@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Relie les étoiles, le jeu des constellations</title>
+<meta name="description" content="Un jeu pour les enfants dès 4 ans : relier les étoiles du doigt, voir apparaître la constellation et écouter son histoire. Gratuit, sans publicité.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Relie les étoiles, le jeu des constellations">
+<meta property="og:description" content="Relie les étoiles du doigt : qui se cache dans le ciel ? Dès 4 ans avec aide, dès 7 ans sans aide. Gratuit, sans publicité.">
+<meta property="og:url" content="https://analscopie.github.io/outils-pro/constellations/">
+<meta property="og:image" content="https://analscopie.github.io/outils-pro/constellations/apercu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#140c34">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Étoiles">
+<link rel="stylesheet" href="jeu.css">
+<link rel="modulepreload" href="donnees.js">
+</head>
+<body>
+<div id="fond"></div>
+
+<main id="accueil" class="ecran">
+  <div class="titre"><h1>Relie les étoiles</h1></div>
+  <div class="vue"><p id="annonce"></p><div id="mystere"></div></div>
+  <div class="choix">
+    <button class="gros" data-aide="1">Jouer avec aide<small>dès 4 ans</small></button>
+    <button class="gros clair" data-aide="0">Jouer sans aide<small>dès 7 ans</small></button>
+    <button class="moyen" id="vers-album">Mon ciel</button>
+    <div class="duo"><button class="lien" id="accueil-installer">Installer</button><button class="lien" id="vers-parents">Coin des parents</button></div>
+  </div>
+</main>
+
+<main id="jeu" class="ecran" hidden>
+  <svg id="ciel" tabindex="0" role="application" aria-label="Le ciel. Au clavier, la touche Entrée trace le trait suivant."></svg>
+  <header class="barre">
+    <button class="rond" id="quitter" aria-label="Revenir à l'accueil"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+    <button class="rond son" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="ondes" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="muet" d="m16.5 9.5 5 5m0-5-5 5"/></svg></button>
+  </header>
+  <p class="bulle" id="bulle" aria-live="polite"></p>
+  <div id="modele" hidden></div>
+  <div class="carte" id="carte" hidden>
+    <h2 id="fin-titre"></h2>
+    <p id="fin-texte" aria-live="polite"></p>
+    <p id="fin-voir"></p>
+    <button class="gros" id="suivante">Une autre</button>
+    <div class="duo"><button class="lien" id="reecouter">Réécouter</button><button class="lien" id="rejouer">Rejouer</button><button class="lien" id="fin-album">Mon ciel</button></div>
+  </div>
+</main>
+
+<main id="album" class="ecran" hidden>
+  <header class="barre"><button class="rond" id="album-retour" aria-label="Revenir à l'accueil"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h2>Mon ciel</h2></header>
+  <p id="compte"></p>
+  <div id="grille"></div>
+</main>
+
+<main id="parents" class="ecran" hidden>
+  <header class="barre"><button class="rond" id="parents-retour" aria-label="Revenir à l'accueil"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h2>Coin des parents</h2></header>
+  <div class="feuille">
+    <section><h3>Partager</h3><p>Le jeu est gratuit et sans publicité. Il retient seulement les constellations trouvées, dans cet appareil.</p><button class="moyen" id="partager">Envoyer le lien du jeu</button></section>
+    <section><h3>Installer sur l'appareil</h3><button class="moyen" id="installer" hidden>Installer le jeu</button><p id="installer-aide"></p></section>
+    <section><h3>Pour quel âge ?</h3>
+      <p><b>Avec aide, dès 4 ans.</b> L'étoile à rejoindre s'allume. L'enfant glisse son doigt d'une étoile à l'autre, ou les touche une par une.</p>
+      <p><b>Sans aide, dès 7 ans.</b> L'enfant regarde un petit modèle et le retrouve parmi les étoiles. Après deux erreurs, la bonne étoile s'allume.</p></section>
+    <section><h3>Une constellation par jour</h3><p>Le jeu en propose une nouvelle chaque jour, et l'enfant peut continuer avec les autres. Les douze sont rangées dans « Mon ciel ».</p></section>
+    <section><h3>Ce qui est vrai, ce qui est simplifié</h3>
+      <p>Les étoiles sont à leur vraie place, avec leur vraie couleur un peu renforcée. Les plus brillantes sont les plus grosses.</p>
+      <p>Certaines constellations sont tournées pour que le dessin soit à l'endroit, et il manque quelques étoiles pour que ce soit plus facile. Les personnages ont été dessinés pour ce jeu. Les histoires viennent de la mythologie grecque, racontées en version courte.</p></section>
+    <section><h3>Un autre jeu</h3><p><a href="../solaris/">Solaris, le puzzle des planètes</a></p></section>
+    <section><h3>Recommencer à zéro</h3><p>Pour un autre enfant, par exemple.</p><button class="moyen" id="effacer">Vider « Mon ciel »</button></section>
+    <p class="credits">Étoiles : catalogue d3-celestial, Olaf Frohn (licence BSD). Police : Grandstander (licence OFL).</p>
+  </div>
+</main>
+<noscript>Ce jeu a besoin de JavaScript.</noscript>
+<script type="module" src="jeu.js"></script>
+</body>
+</html>

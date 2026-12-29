@@ -20,3 +20,7 @@ Tous les outils s'installent sur téléphone et ordinateur (PWA). Après une mis
 ## solaris
 
 « Solaris », puzzle du Système solaire pour les enfants (PWA) : glisser chaque planète sur son chemin, puis les regarder tourner. Deux niveaux : avec aide (dès 4 ans), sans aide (dès 7 ans). Nouvelle version, pensée pour le téléphone, du projet Lovable « Solar Orbit Puzzle ». À chaque mise à jour, changer le numéro de version dans `solaris/sw.js`.
+
+## constellations
+
+« Relie les étoiles », jeu des constellations pour les enfants (PWA) : relier les étoiles du doigt, voir apparaître le personnage et écouter son histoire. Douze constellations, une proposée chaque jour, collection dans « Mon ciel ». Deux niveaux : avec aide (dès 4 ans), sans aide (dès 7 ans). `donnees.js` est fabriqué par des scripts ; à chaque mise à jour, changer le numéro de version dans `constellations/sw.js`.

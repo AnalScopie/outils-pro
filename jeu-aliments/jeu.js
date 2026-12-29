@@ -5,20 +5,30 @@ const LISTE=[
 ["red-apple","la pomme","Pomme","bon"],["banana","la banane","Banane","bon"],["strawberry","la fraise","Fraise","bon"],["grapes","le raisin","Raisin","bon"],["pear","la poire","Poire","bon"],["tangerine","l'orange","Orange","bon"],["watermelon","la pastèque","Pastèque","bon"],
 ["carrot","la carotte","Carotte","bon"],["broccoli","le brocoli","Brocoli","bon"],["tomato","la tomate","Tomate","bon"],["cucumber","le concombre","Concombre","bon"],["ear-of-corn","le maïs","Maïs","bon"],["avocado","l'avocat","Avocat","bon"],["leafy-green","la salade","Salade","bon"],
 ["bread","le pain","Pain","bon"],["cheese-wedge","le fromage","Fromage","bon"],["egg","l'œuf","Œuf","bon"],["fish","le poisson","Poisson","bon"],["glass-of-milk","le lait","Lait","bon"],["cooked-rice","le riz","Riz","bon"],
-["candy","le bonbon","Bonbon","jeter"],["lollipop","la sucette","Sucette","jeter"],["cup-with-straw","le soda","Soda","jeter"],["doughnut","le beignet","Beignet","jeter"],["french-fries","les frites","Frites","jeter"],["hamburger","le hamburger","Hamburger","jeter"],["chocolate-bar","le chocolat","Chocolat","jeter"],["soft-ice-cream","la glace","Glace","jeter"],["shortcake","le gâteau","Gâteau","jeter"],["popcorn","le pop-corn","Pop-corn","jeter"],["cookie","le biscuit","Biscuit","jeter"],
-["socks","la chaussette","Chaussette","non"],["soap","le savon","Savon","non"],["battery","la pile","Pile","non"],["soccer-ball","le ballon","Ballon","non"],["key","la clé","Clé","non"]
+["cookie","le biscuit","Biscuit","bon"],["popcorn","le pop-corn","Pop-corn","bon"],["french-fries","les frites","Frites","bon"],["hamburger","le hamburger","Hamburger","bon"],["chocolate-bar","le chocolat","Chocolat","bon"],["shortcake","le gâteau","Gâteau","bon"],["doughnut","le beignet","Beignet","bon"],
+["candy","le bonbon","Bonbon","bon"],["lollipop","la sucette","Sucette","bon"],["cup-with-straw","le soda","Soda","bon"],["soft-ice-cream","la glace","Glace","bon"],
+["chaussette-puante","la chaussette puante","Chaussette puante","jeter"],["basket-puante","la basket puante","Basket puante","jeter"],["slip-sale","le slip sale","Slip sale","jeter"],["crotte","la crotte","Crotte","jeter"],["ver-de-terre","le ver de terre","Ver de terre","jeter"],
+["rock","le caillou","Caillou","jeter"],["herbe","l'herbe","Herbe","jeter"],["wood","le bout de bois","Bois","jeter"],["sponge","la vieille éponge","Éponge","jeter"],["soap","le savon","Savon","jeter"],["battery","la pile","Pile","jeter"],
+["fallen-leaf","la feuille morte","Feuille","non"],["feather","la plume","Plume","non"],["soccer-ball","le ballon","Ballon","non"],["key","la clé","Clé","non"]
 ].map(([id,voix,nom,g])=>({id,voix,nom,g,src:`aliments/${id}.svg`}));
 const RYTHMES={attente:"Ils attendent sur la nappe",lent:"Ils défilent doucement",vite:"Ils défilent vite"};
 const DUREES={6:"Courte : 6 aliments",12:"Normale : 12 aliments"};
-/* Deux listes toutes prêtes ; les changements un par un restent possibles ensuite */
-const OBJETS=LISTE.filter(a=>a.g==="non").map(a=>a.id);
-const LISTES={sucre:["Les sucreries et le gras",{}],objets:["Seulement ce qui ne se mange pas (savon, pile, chaussette…)",Object.fromEntries(LISTE.filter(a=>a.g!=="bon").map(a=>[a.id,OBJETS.includes(a.id)?"jeter":"non"]))]};
+/* Aucun aliment n'est « mauvais » : tout ce qui se mange se mange. Les douceurs ont juste une phrase à elles. */
+const DOUCEURS=["candy","lollipop","cup-with-straw","soft-ice-cream"];
+const nourriture=a=>a.g==="bon";
+const phraseMiam=a=>`Miam, ${a.voix} !`+(DOUCEURS.includes(a.id)?" C'est pour de temps en temps.":"");
+/* Un parent peut mettre un aliment « à jeter » : on dit alors « pas maintenant », jamais « beurk » */
+const PUANTS=["chaussette-puante","basket-puante","slip-sale","crotte"];
+const phraseNon=a=>nourriture(a)?`${maj(a.voix)}, pas maintenant !`:`${maj(a.voix)}, ça ${PUANTS.includes(a.id)?"pue":"ne se mange pas"} !`;
+const LISTES={tout:["Dans le jeu, de temps en temps",{}],sans:["Pas dans le jeu",Object.fromEntries(DOUCEURS.map(i=>[i,"non"]))]};
 const DESSIN={ouvert:"visage-ouvert.svg",sourire:"visage-sourire.svg",beurk:"visage-beurk.svg"};
 
 /* ---------- Réglages et photos, gardés sur l'appareil ---------- */
 const CLE="miam-reglages";
 let R={rythme:"lent",duree:12,son:true,groupes:{},joueur:"dessin"};
 try{R={...R,...JSON.parse(localStorage.getItem(CLE)||"{}")}}catch{}
+/* Ancien réglage « seulement ce qui ne se mange pas » : il retirait biscuits, frites… C'est maintenant la règle de départ, on repart donc de la nouvelle liste. */
+if(["cookie","popcorn","hamburger","french-fries"].every(i=>R.groupes[i]==="non")&&R.groupes.soap==="jeter")R.groupes={};
 if(!RYTHMES[R.rythme])R.rythme="lent";if(!DUREES[R.duree])R.duree=12;
 const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(R))}catch{}};
 const groupe=a=>R.groupes[a.id]||a.g;
@@ -71,7 +81,7 @@ function debutJeu(){
   P={file,total:file.length,faits:0,bon:[],jeter:[],vus:[],main:null,choisi:null,t0:performance.now()};
   $("aliments").replaceChildren();const v=visages();$("bouche").querySelectorAll("img").forEach(i=>i.src=v[i.dataset.v]);
   points();visage("sourire");mesures();sonBouton();
-  bulle("Miam ou poubelle ?",3600);dire("Donne les bons aliments à manger, et jette les autres !");
+  bulle("Miam ou poubelle ?",3600);dire("Donne à manger ce qui se mange, et jette le reste !");
   boucle=requestAnimationFrame(tour)}
 function arretJeu(){cancelAnimationFrame(boucle);clearTimeout(tVisage);clearTimeout(tBulle);if(P){clearTimeout(P.tFin);P=null}$("bulle").textContent="";$("aliments").replaceChildren();if(VOIX)speechSynthesis.cancel()}
 function points(){const z=$("points");z.setAttribute("aria-label",`${P.faits} sur ${P.total}`);z.replaceChildren(...Array.from({length:P.total},(_,i)=>{const d=document.createElement("i");if(i<P.faits)d.className="fait";return d}))}
@@ -121,11 +131,11 @@ function lacher(){if(!P||!P.choisi)return;P.choisi.el.classList.remove("choisi")
 function vers(o,z){
   const bon=groupe(o.a)==="bon",q=P;
   if(z==="bouche"){visage("ouvert");voler(o,P.bouche.x,P.bouche.y,260,()=>{
-    if(bon){visage("sourire",1300);anime("bouche","miam");SONS.miam();bulle(`Miam, ${o.a.voix} !`);dire(`Miam, ${o.a.voix} !`);range(o,"bon")}
-    else{visage("beurk",1700);anime("bouche","non");SONS.beurk();const d=`Beurk ! ${maj(o.a.voix)}, à la poubelle !`;bulle(d);dire(d);o.o=1;retour(o)}},bon?.12:.3)}
+    if(bon){visage("sourire",1300);anime("bouche","miam");SONS.miam();const d=phraseMiam(o.a);bulle(d,DOUCEURS.includes(o.a.id)?2800:1900);dire(d);range(o,"bon")}
+    else{const n=nourriture(o.a);if(n){visage("sourire");SONS.oups()}else{visage("beurk",1700);SONS.beurk()}anime("bouche","non");const d=(n?"":PUANTS.includes(o.a.id)?"Pouah ! ":"Beurk ! ")+phraseNon(o.a);bulle(d);dire(d);o.o=1;retour(o)}},bon?.12:.3)}
   else{$("poubelle").classList.add("vise");voler(o,P.poub.x,P.poub.y-P.poub.h*.1,300,()=>{
     setTimeout(()=>$("poubelle").classList.remove("vise"),180);
-    if(!bon){visage("sourire");SONS.jeter();const d=`${maj(o.a.voix)}, à la poubelle !`;bulle(d);dire(d);range(o,"jeter")}
+    if(!bon){visage("sourire");SONS.jeter();const d=phraseNon(o.a);bulle(d);dire(d);range(o,"jeter")}
     else{SONS.oups();const d=`Oh, ${o.a.voix}, ça se mange !`;bulle(d);dire(d);retour(o)}},bon?.6:.15,P.t*.5)}}
 /* Une erreur n'est pas perdue : l'aliment revient sur la nappe pour réessayer */
 function retour(o){const x=Math.min(P.L-P.t*.6,Math.max(P.t*.8,P.L*.62));voler(o,x,P.y,620,()=>{o.e=1;o.etat="nappe"},1,P.t*.9)}

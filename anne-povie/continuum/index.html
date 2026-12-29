@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Continuum, exploration multi-échelles</title>
+<meta name="description" content="Petit logiciel mathématique en ligne : comparer des échelles, simuler l'observabilité et la non-détection, explorer des temporalités (spectre, oscillateurs de Kuramoto). Par Anne Povie.">
+<link rel="canonical" href="https://analscopie.github.io/outils-pro/anne-povie/continuum/">
+<meta name="theme-color" content="#24464c"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png">
+<link rel="stylesheet" href="../charte.css"><link rel="stylesheet" href="continuum.css"></head><body>
+<header class="tete"><div class="large"><a href="../" class="retour">Anne Povie</a><h1>Continuum</h1><p>Comparer des échelles, des signaux et des rythmes. Le logiciel calcule ; l'interprétation appartient à qui l'utilise.</p>
+<nav role="tablist" aria-label="Modules"><button role="tab" id="t-echelles" aria-controls="echelles">Échelles</button><button role="tab" id="t-observabilite" aria-controls="observabilite">Observabilité</button><button role="tab" id="t-temporalites" aria-controls="temporalites">Temporalités</button></nav></div></header>
+<main class="large">
+<section id="echelles" role="tabpanel" aria-labelledby="t-echelles">
+<div class="graphe" id="g-echelles"></div>
+<p class="lecture" id="r-echelles" aria-live="polite"></p>
+<div class="deux"><div><h2>Référence L₀</h2><p class="petit doux">Le zéro de l'axe. Le changer déplace tout, mais ne change aucun écart.</p>
+<div class="ligne"><label>Valeur<input id="l0" inputmode="decimal"></label><label>Unité<select id="u0"></select></label></div>
+<div class="table"><table><thead><tr><th>Écart entre voisins</th><th>Rapport</th><th>Ordres de grandeur</th></tr></thead><tbody id="ecarts"></tbody></table></div></div>
+<div><h2>Systèmes</h2><p class="petit doux">Une taille seule, ou une plage avec un minimum et un maximum.</p><div id="systemes"></div>
+<div class="boutons"><button id="ajout" type="button">Ajouter un système</button><button id="abstrait" type="button" class="leger">Exemple abstrait</button><button id="depart" type="button" class="leger">Exemple de départ</button></div></div></div>
+<details><summary>Méthode</summary><p>s = log₁₀(L / L₀), avec L et L₀ strictement positifs et de même dimension. Changer L₀ en L₀′ retire log₁₀(L₀′ / L₀) à toutes les valeurs de s : les écarts, les rapports et l'ordre restent les mêmes. Le centre d'une plage est sa moyenne géométrique. L'unité « u » est arbitraire et ne se mélange pas aux longueurs.</p></details>
+</section>
+<section id="observabilite" role="tabpanel" aria-labelledby="t-observabilite" hidden>
+<div class="graphe" id="g-obs"></div>
+<p class="lecture" id="r-obs" aria-live="polite"></p>
+<div class="deux"><div><h2>Réglages</h2><div class="reglages" id="p-obs"></div></div>
+<div><h2>Après une non-détection</h2><p class="petit doux">Probabilité de présence dans le modèle, selon l'écart d'échelle s, quand rien n'a été détecté.</p><div class="graphe" id="g-apres"></div><p class="lecture" id="r-apres"></p></div></div>
+<details><summary>Méthode</summary><p>Trois atténuations : O₁ = exp(−k|s|), O₂ = 1/(1+k|s|), O₃ = exp(−ks²), avec k calé pour que chacune vaille ½ à la demi-distance. Le signal mesuré est M = O(s)·T + ε, détecté si M dépasse le seuil θ. Les 400 cas du nuage sont tous présents dans le modèle et répartis au hasard sur l'axe. Pour le bruit logistique, q est l'échelle et l'écart type vaut πq/√3.</p><p>Après une non-détection : p = p₀a / (p₀a + (1 − p₀)b), où a est la probabilité de ne rien détecter si le phénomène est présent, b s'il est absent. p₀ est un paramètre choisi. Ces valeurs dépendent du modèle et ne disent pas si un phénomène existe.</p></details>
+</section>
+<section id="temporalites" role="tabpanel" aria-labelledby="t-temporalites" hidden>
+<div class="graphe" id="g-temps"></div>
+<p class="lecture" id="r-temps" aria-live="polite"></p>
+<div class="deux"><div><h2>Fenêtre d'observation</h2><div class="reglages" id="p-temps"></div></div>
+<div><h2>Spectre de ce qui est observé</h2><div class="graphe" id="g-spectre"></div></div></div>
+<h2 class="apart">Oscillateurs couplés</h2><p class="doux">Des oscillateurs de fréquences différentes s'accordent quand le couplage K augmente. r vaut 1 quand tous battent ensemble (modèle de Kuramoto).</p>
+<div class="deux"><div class="reglages" id="p-kura"></div><div><div class="graphe" id="g-kura"></div><p class="lecture" id="r-kura" aria-live="polite"></p></div></div>
+<details><summary>Méthode</summary><p>Horizon H = 1000, sans unité. Le spectre est un périodogramme par transformée de Fourier directe, moyenne retirée ; sa finesse dépend de la durée observée, et une période plus courte que deux pas d'échantillonnage est repliée.</p><p>Kuramoto : champ moyen, fréquences propres gaussiennes centrées, intégration Runge-Kutta 4. Le même système est recalculé avec un pas deux fois plus petit et comparé sur la grille commune : c'est un contrôle de sensibilité au pas, pas une preuve de convergence dans tous les régimes.</p></details>
+</section>
+<footer class="petit doux"><div class="boutons"><button id="copier" type="button" class="leger">Copier les réglages</button><button id="coller" type="button" class="leger">Reprendre des réglages</button></div><div id="reprise" hidden><label>Réglages copiés<textarea id="texte-reglages" rows="3"></textarea></label><button id="valider" type="button">Appliquer</button></div><p id="message" aria-live="polite"></p>
+<p>Continuum, version d'atelier 0.1. Réécriture d'après le compte rendu du projet (novembre 2026) ; les démonstrateurs d'origine restent la référence. Anne Povie.</p></footer>
+</main>
+<script src="moteur.js"></script><script src="continuum.js"></script></body></html>

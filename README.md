@@ -28,3 +28,7 @@ Tous les outils s'installent sur téléphone et ordinateur (PWA). Après une mis
 ## jeux
 
 « Mes jeux », l'application commune (PWA) qui réunit Solaris, Relie les étoiles et Miam ou poubelle. Chaque jeu garde son dossier et son adresse ; l'accueil l'ouvre dans un cadre, et « Autres jeux » y ramène. Pour ajouter un jeu : une entrée dans `jeux/index.html`, son image dans `jeux/sw.js`, et le bouton `.autres` dans le jeu.
+
+## anne-povie
+
+Site public d'Anne Povie (PWA) : recherches, dépôts avec DOI et outils, plus Continuum, petit logiciel d'exploration multi-échelles (`anne-povie/continuum/`). Les pages de `travaux/` sont fabriquées : modifier `donnees.js`, puis lancer `node anne-povie/fabrication/construire.cjs`. Contrôles mathématiques de Continuum : `node anne-povie/fabrication/essai-moteur.cjs`. L'adresse affichée se règle dans `contact.js`. À chaque mise à jour, changer le numéro de version dans `anne-povie/sw.js`.

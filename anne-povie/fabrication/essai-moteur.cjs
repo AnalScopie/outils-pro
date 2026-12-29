@@ -1,0 +1,23 @@
+// Contrôles mathématiques du moteur : node fabrication/essai-moteur.cjs
+const M = require("../continuum/moteur.js"), ok = require("assert");
+const pres = (a, b, e = 1e-6) => ok(Math.abs(a - b) <= e, `${a} au lieu de ${b}`);
+let n = 0; const t = (nom, f) => { f(); n++; };
+t("s translate au changement de référence", () => { const a = M.s(5, 1.7), b = M.s(5, 100); pres(b, a - Math.log10(100 / 1.7)); });
+t("écarts invariants", () => pres(M.s(5, 1.7) - M.s(2e-6, 1.7), M.s(5, 9) - M.s(2e-6, 9)));
+t("rapports du document maître", () => { pres(1.7 / 2e-6, 850000, 1); pres(12742e3 / 1.7, 7495294, 1); });
+t("domaine de s", () => ok(Number.isNaN(M.s(0, 1)) && Number.isNaN(M.s(-1, 1))));
+t("recouvrement", () => { pres(M.recouvrement([1, 100], [10, 1000]), 1); ok.equal(M.recouvrement([1, 2], [3, 4]), null); });
+t("mesure log normalisée", () => { pres(M.partLog(1, 1000, 1, 1000), 1); pres(M.partLog(1, 10, 1, 1000), 1 / 3); });
+t("atténuations calées", () => { for (const k in M.ATT) { pres(M.O(k, 3, 3), .5); pres(M.O(k, 3, -3), .5); pres(M.O(k, 3, 0), 1); } });
+t("répartitions", () => { pres(M.REP.gaussien(0), .5); pres(M.REP.gaussien(1.959964), .975); pres(M.REP.logistique(0), .5); });
+const P = { att: "exp", d: 5, T: 1, q: .15, theta: .4, p0: .5, bruit: "gaussien", S: 20, graine: 7 };
+t("non-détection : baisse puis revient à p0", () => { ok(M.nonDetection(P, 0).apres < .01); pres(M.nonDetection(P, 200).apres, .5, 1e-6); });
+t("simulation proche de l'attendu", () => { for (const bruit of ["gaussien", "logistique"]) { const r = M.population({ ...P, bruit }, 40000); pres(r.taux, r.attendu, .01); } });
+t("graine reproductible", () => ok.deepEqual(M.population(P), M.population(P)));
+t("spectre retrouve la période", () => { pres(M.spectre(M.echantillon("rapide", 0, 900, 1), 1).pic.P, 3); pres(M.spectre(M.echantillon("amorti", 0, 1000, 1), 1).pic.P, 40, .5); });
+t("repliement si pas trop grand", () => ok(Math.abs(M.spectre(M.echantillon("rapide", 0, 900, 2), 2).pic.P - 3) > 1));
+t("signal constant sans pic", () => ok.equal(M.spectre([1, 1, 1, 1], 1).pic, null));
+const Q = { N: 60, sigma: 1, duree: 30, h: .1, graine: 3 };
+t("Kuramoto : pas de couplage, pas d'ordre ; fort couplage, synchronie", () => { const m = K => { const r = M.kuramoto({ ...Q, K }).slice(-100); return r.reduce((a, b) => a + b) / 100; }; ok(m(0) < .35); ok(m(6) > .9); });
+t("Kuramoto : erreur en h^4", () => { const e = h => M.comparerPas({ ...Q, K: 2, h }).rms; const r = e(.2) / e(.1); ok(r > 8 && r < 40, "rapport " + r); });
+console.log(n + " contrôles réussis");

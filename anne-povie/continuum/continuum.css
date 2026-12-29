@@ -1,0 +1,12 @@
+.tete{background:var(--nuit);color:var(--clair);padding:18px max(5vw,18px) 0}.tete h1{margin:14px 0 6px}.tete p{color:var(--clair2);max-width:60ch}.retour{color:var(--clair2);font-size:15px;display:inline-block;padding:8px 0}
+nav{display:flex;margin-top:20px;overflow-x:auto}nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--clair2);padding:12px 16px 12px 0;margin-right:12px;flex:none}nav button[aria-selected=true]{color:var(--clair);border-color:#d9c48a}
+main{padding:22px 18px 40px}@media(min-width:1260px){main{padding-inline:0}}section>h2.apart{margin:40px 0 6px}
+.graphe svg{display:block;width:100%}.graphe text{font:400 13px "Plex Sans",system-ui,sans-serif;fill:var(--doux)}
+.lecture{margin:10px 0 26px;max-width:75ch;font-size:18px}.lecture.stop{color:var(--alerte)}
+.deux{display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}@media(min-width:820px){.deux{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}}
+.deux h2{font-size:23px;margin-bottom:4px}.ligne{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px;margin:14px 0}
+.sys{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 82px 46px;gap:8px;padding:14px 0;border-top:1px solid var(--trait)}.sys .nom{grid-column:1/-1}.sys button{padding:0;font-size:22px;font-weight:400}
+.boutons{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.reglages{display:grid;gap:12px;margin-top:12px}.reglages output{float:right;color:var(--encre);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}th{font-weight:400;color:var(--doux);text-align:left}td,th{padding:8px 6px 8px 0;border-bottom:1px solid var(--trait);vertical-align:top}td:not(:first-child),th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+details{margin-top:32px;border-top:1px solid var(--trait)}summary{padding:14px 0;cursor:pointer;color:var(--petrole)}details p{max-width:75ch;margin-bottom:12px}
+footer{margin-top:28px;border-top:1px solid var(--trait);padding-top:8px}footer p{margin-top:8px;max-width:75ch}#reprise{display:grid;gap:10px;max-width:560px}

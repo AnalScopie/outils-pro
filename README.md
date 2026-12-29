@@ -24,3 +24,7 @@ Tous les outils s'installent sur téléphone et ordinateur (PWA). Après une mis
 ## constellations
 
 « Relie les étoiles », jeu des constellations pour les enfants (PWA) : relier les étoiles du doigt, voir apparaître le personnage et écouter son histoire. Douze constellations, une proposée chaque jour, collection dans « Mon ciel ». Deux niveaux : avec aide (dès 4 ans), sans aide (dès 7 ans). `donnees.js` est fabriqué par des scripts ; à chaque mise à jour, changer le numéro de version dans `constellations/sw.js`.
+
+## jeux
+
+« Mes jeux », l'application commune (PWA) qui réunit Solaris, Relie les étoiles et Miam ou poubelle. Chaque jeu garde son dossier et son adresse ; l'accueil l'ouvre dans un cadre, et « Autres jeux » y ramène. Pour ajouter un jeu : une entrée dans `jeux/index.html`, son image dans `jeux/sw.js`, et le bouton `.autres` dans le jeu.

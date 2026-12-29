@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Mes jeux : planètes, constellations et aliments</title>
+<meta name="description" content="Trois jeux pour les enfants dans une seule application : ranger les planètes, relier les étoiles, trier les aliments. Gratuit, sans publicité.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Mes jeux : planètes, constellations et aliments">
+<meta property="og:description" content="Trois jeux pour les enfants dans une seule application. Gratuit, sans publicité.">
+<meta property="og:url" content="https://analscopie.github.io/outils-pro/jeux/">
+<meta property="og:image" content="https://analscopie.github.io/outils-pro/jeux/apercu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#140c34">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mes jeux">
+<link rel="stylesheet" href="jeux.css">
+</head>
+<body>
+<main id="accueil">
+  <h1>À quoi on joue ?</h1>
+  <nav aria-label="Les jeux">
+    <a href="../solaris/" data-jeu="solaris"><img src="../solaris/icon-512.png" alt="" width="512" height="512"><span>Solaris<small>Range les planètes</small></span></a>
+    <a href="../constellations/" data-jeu="constellations"><img src="../constellations/icon-512.png" alt="" width="512" height="512"><span>Relie les étoiles<small>Trouve qui se cache</small></span></a>
+    <a href="../jeu-aliments/" data-jeu="jeu-aliments"><img src="../jeu-aliments/icon-512.png" alt="" width="512" height="512"><span>Miam ou poubelle<small>Donne à manger</small></span></a>
+  </nav>
+  <div class="bas"><button class="moyen" id="installer">Installer</button><button class="lien" id="partager">Envoyer le lien</button></div>
+</main>
+<div id="scene" hidden></div>
+<dialog id="aide"><h2>Installer les jeux</h2><p id="aide-texte"></p><button class="moyen" id="aide-fermer">D'accord</button></dialog>
+<script type="module" src="jeux.js"></script>
+</body>
+</html>

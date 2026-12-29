@@ -207,5 +207,10 @@ $("accueil-installer").hidden=matchMedia("(display-mode:standalone)").matches||!
 addEventListener("appinstalled",()=>$("accueil-installer").hidden=true);
 $("accueil-installer").onclick=()=>{if(invite)return $("installer").onclick();montrer("parents");$("installer-aide").parentElement.scrollIntoView({block:"center"})};
 
+/* Dans l'application commune (dossier jeux/), le jeu s'affiche dans un cadre : « Autres jeux » y revient sans recharger, et on installe l'application entière. */
+if(window.parent!==window){
+  document.querySelector(".autres").onclick=e=>{e.preventDefault();window.parent.postMessage("jeux:accueil",location.origin)};
+  $("accueil-installer").hidden=true;$("installer").closest("section").classList.add("integre")}
+
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 charger().then(accueil);

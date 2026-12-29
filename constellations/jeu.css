@@ -94,3 +94,12 @@ h3{font-weight:850;font-size:22px}
 @media (max-width:359px){.bulle{font-size:16px;max-width:calc(100% - 144px);padding:8px 12px 5px}}
 @media (orientation:portrait) and (max-height:640px){.choix{gap:9px}.choix .gros{font-size:21px;padding:11px 20px 8px}#annonce{font-size:17px}.carte{gap:4px;font-size:16px}.carte h2{font-size:25px}.carte .gros{font-size:20px;padding:10px 20px 7px}#fin-voir{font-size:15px}#modele{width:130px;height:110px;margin-left:-65px;padding:14px}}
 @media (prefers-reduced-motion:reduce){*,#monde{animation:none!important;transition:none!important}}
+
+/* Retour à l'accueil commun de tous les jeux */
+.autres{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));z-index:2;display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 16px 1px 12px;border-radius:999px;background:#2b1d63;color:#f4efff;font-weight:750;text-decoration:none}
+.autres svg{width:24px;fill:currentColor;margin-top:-3px}
+@media (orientation:portrait){#accueil .titre{padding-top:62px}}
+.integre #installer,.integre #installer-aide,.integre{display:none!important}
+@media (orientation:landscape){.autres{left:auto;right:max(16px,env(safe-area-inset-right))}}
+.integre~.hors-integre{display:none}
+@media (orientation:landscape) and (max-height:480px){.autres{font-size:0;gap:0;padding:0;width:48px;justify-content:center}.autres svg{margin:0}}

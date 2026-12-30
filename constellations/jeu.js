@@ -162,13 +162,13 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();invite=e;if(ecran=
 addEventListener("appinstalled",()=>{invite=null;$("accueil-installer").hidden=true;if(ecran==="parents")installation()});
 function installation(){const dedans=matchMedia("(display-mode:standalone)").matches||navigator.standalone,ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   $("effacer").textContent="Vider « Mon ciel »";sur=false;
-  $("partager").textContent="Envoyer le lien du jeu";$("installer").hidden=!invite;$("installer-aide").textContent=dedans?"Le jeu est installé. Il marche aussi sans internet.":invite?"Le jeu aura son icône et marchera sans internet.":ios?"Sur iPhone et iPad, dans Safari : touchez Partager (le carré avec une flèche), puis « Sur l'écran d'accueil ».":"Dans le menu du navigateur (les trois points), touchez « Installer l'application » ou « Ajouter à l'écran d'accueil »."}
-$("installer").onclick=async()=>{if(!invite)return;invite.prompt();await invite.userChoice;invite=null;installation()};
+  $("partager").textContent="Envoyer le lien du jeu";$("installer").hidden=!invite&&!window.navigateurIntegre;$("installer-aide").textContent=dedans?"Le jeu est installé. Il marche aussi sans internet.":window.navigateurIntegre?window.navigateurIntegre.texte:invite?"Le jeu aura son icône et marchera sans internet.":ios?"Sur iPhone et iPad, dans Safari : touchez Partager (le carré avec une flèche), puis « Sur l'écran d'accueil ».":"Dans le menu du navigateur (les trois points), touchez « Installer l'application » ou « Ajouter à l'écran d'accueil »."}
+$("installer").onclick=async()=>{if(window.navigateurIntegre)return window.navigateurIntegre.proposer();if(!invite)return;invite.prompt();await invite.userChoice;invite=null;installation()};
 $("partager").onclick=async()=>{const url=new URL("./",location.href).href;try{if(navigator.share)await navigator.share({title:"Relie les étoiles, le jeu des constellations",url});else{await navigator.clipboard.writeText(url);$("partager").textContent="Lien copié"}}catch(e){if(e.name!=="AbortError")$("partager").textContent=url}};
 let sur=false;
 $("effacer").onclick=()=>{if(!sur){sur=true;$("effacer").textContent="Toucher encore pour confirmer";return}R.trouvees=[];garder();sur=false;$("effacer").textContent="« Mon ciel » est vide"};
 $("accueil-installer").hidden=matchMedia("(display-mode:standalone)").matches||!!navigator.standalone;
-$("accueil-installer").onclick=()=>{if(invite)return $("installer").onclick();montrer("parents");$("installer-aide").parentElement.scrollIntoView({block:"center"})};
+$("accueil-installer").onclick=()=>{if(invite||window.navigateurIntegre)return $("installer").onclick();montrer("parents");$("installer-aide").parentElement.scrollIntoView({block:"center"})};
 document.addEventListener("visibilitychange",()=>{if(document.hidden)taire();else if(ecran==="accueil")accueil()});
 
 /* Dans l'application commune (dossier jeux/), le jeu s'affiche dans un cadre : « Autres jeux » y revient sans recharger, et on installe l'application entière. */

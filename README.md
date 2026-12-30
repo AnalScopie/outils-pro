@@ -32,3 +32,7 @@ Tous les outils s'installent sur téléphone et ordinateur (PWA). Après une mis
 ## anne-povie
 
 Site public d'Anne Povie (PWA) : recherches, dépôts avec DOI et outils, plus Continuum, petit logiciel d'exploration multi-échelles (`anne-povie/continuum/`). Les pages de `travaux/` sont fabriquées : modifier `donnees.js`, puis lancer `node anne-povie/fabrication/construire.cjs`. Contrôles mathématiques de Continuum : `node anne-povie/fabrication/essai-moteur.cjs`. L'adresse affichée se règle dans `contact.js`. À chaque mise à jour, changer le numéro de version dans `anne-povie/sw.js`.
+
+## commun/navigateur.js
+
+Partagé par l'accueil des jeux et chaque jeu. Il repère les navigateurs intégrés (Facebook, Messenger, Instagram…), qui ne savent pas installer une application, et propose de copier le lien pour le coller dans Chrome ou Safari. Tout nouveau jeu doit le charger avant son propre script et l'ajouter à la liste de son `sw.js`.

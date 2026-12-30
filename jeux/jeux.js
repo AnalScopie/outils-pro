@@ -19,13 +19,17 @@ addEventListener("message",e=>{if(e.origin!==location.origin||e.data!=="jeux:acc
 let invite=null;
 const dedans=()=>matchMedia("(display-mode:standalone)").matches||!!navigator.standalone;
 $("installer").hidden=dedans();
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();invite=e});
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();invite=e;if($("aide").open)pret()});
+/* Le navigateur autorise parfois l'installation quelques secondes après : la fenêtre d'aide devient alors un vrai bouton */
+function pret(){$("aide-texte").textContent="Tous les jeux seront dans la même application.";$("aide-fermer").textContent="Installer maintenant"}
 addEventListener("appinstalled",()=>{invite=null;$("installer").hidden=true});
-$("installer").onclick=async()=>{if(invite){const i=invite;invite=null;i.prompt();return}
+const demander=()=>{const i=invite;invite=null;i.prompt()};
+$("installer").onclick=()=>{if(window.navigateurIntegre)return window.navigateurIntegre.proposer();if(invite)return demander();
+  $("aide-fermer").textContent="D'accord";
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   $("aide-texte").textContent=ios?"Dans Safari, touchez Partager (le carré avec une flèche), puis « Sur l'écran d'accueil ». Les trois jeux seront dans la même application.":"Dans le menu du navigateur (les trois points), touchez « Installer l'application » ou « Ajouter à l'écran d'accueil ». Les trois jeux seront dans la même application.";
   $("aide").showModal()};
-$("aide-fermer").onclick=()=>$("aide").close();
+$("aide-fermer").onclick=()=>{$("aide").close();if(invite)demander()};
 $("partager").onclick=async()=>{const url=new URL("./",location.href).href;try{if(navigator.share)await navigator.share({title:"Mes jeux",url});else{await navigator.clipboard.writeText(url);$("partager").textContent="Lien copié"}}catch(e){if(e.name!=="AbortError")$("partager").textContent=url}};
 
 /* Prépare aussi les trois jeux, pour qu'ils marchent sans internet même s'ils n'ont jamais été ouverts */

@@ -101,6 +101,7 @@
     ["registre-doleances", "carte-associations", "Connaître un territoire par ses habitants"],
     ["carte-associations", "cartographies-formation", "Cartographier des acteurs"],
     ["hydrological-law", "ph-sols", "L'eau, les sols et les peuples anciens"],
+    ["continuum", "hydrological-law", "Mesurer ce que le biais de recherche crée à lui seul près de l'eau"],
     ["ph-sols", "cranes", "Les origines humaines, sans les hiérarchiser"],
     ["cranes", "jeux", "Transmettre les sciences"],
     ["ph-sols", "carte-associations", "Lire un territoire par les données"]

@@ -1,5 +1,5 @@
 {
-  const M = window.MOTEUR, $ = i => document.getElementById(i), CLE = "continuum-reglages-v1";
+  const M = window.MOTEUR, REP = window.REPERES, PLACABLES = REP.filter(r => r.m), $ = i => document.getElementById(i), CLE = "continuum-reglages-v1";
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fr = (x, d = 2) => Number.isFinite(x) ? x.toLocaleString("fr-FR", { maximumFractionDigits: d }) : "non défini";
   const sci = x => { if (!Number.isFinite(x)) return "non défini"; const a = Math.abs(x); if (a === 0 || (a >= .01 && a < 1e6)) return fr(x, a < 10 ? 2 : 0); const e = Math.floor(Math.log10(a)); return fr(x / 10 ** e, 2) + "\u00a0×\u00a010" + String(e).replace(/./g, c => "⁰¹²³⁴⁵⁶⁷⁸⁹"["0123456789".indexOf(c)] || "⁻"); };
@@ -7,12 +7,12 @@
   const nombre = t => { const v = String(t).trim().replace(/\s/g, "").replace(",", "."); return v === "" ? NaN : Number(v); };
   const DEPART = [["Bactérie", "2", "", "µm"], ["Corps humain", "1,7", "", "m"], ["Terre (diamètre)", "12742", "", "km"]];
   const ABSTRAIT = [["Élément", "1", "3", "u"], ["Groupe", "2", "50", "u"], ["Ensemble", "400", "9000", "u"]];
-  const base = { ech: { l0: "1,7", u0: "m", sys: DEPART }, obs: { att: "exp", bruit: "gaussien", d: 5, T: 1, q: .15, theta: .4, p0: .5, S: 20, graine: 7 }, tps: { signal: "quasi", debut: 0, duree: 400, h: 1 }, kura: { K: 2, N: 60, sigma: 1, h: .1, graine: 3 } };
+  const base = { ech: { l0: "1,7", u0: "m", sys: DEPART, rep: [] }, obs: { att: "exp", bruit: "gaussien", d: 5, T: 1, q: .15, theta: .4, p0: .5, S: 20, graine: 7 }, tps: { signal: "quasi", debut: 0, duree: 400, h: 1 }, kura: { K: 2, N: 60, sigma: 1, h: .1, graine: 3 } };
   const copie = o => JSON.parse(JSON.stringify(o));
   // Ne reprend que les réglages connus, du bon type et dans leurs bornes.
   function lire(t) {
     const r = copie(base); let o; try { o = JSON.parse(t); } catch { return null; } if (!o || typeof o !== "object") return null;
-    if (o.ech) { if (typeof o.ech.l0 === "string") r.ech.l0 = o.ech.l0.slice(0, 30); if (o.ech.u0 === "u" || Object.hasOwn(M.UNITES, o.ech.u0)) r.ech.u0 = o.ech.u0; if (Array.isArray(o.ech.sys)) r.ech.sys = o.ech.sys.slice(0, 30).filter(s => Array.isArray(s) && s.length === 4).map(s => [String(s[0]).slice(0, 60), String(s[1]).slice(0, 30), String(s[2]).slice(0, 30), s[3] === "u" || Object.hasOwn(M.UNITES, s[3]) ? s[3] : "m"]); }
+    if (o.ech) { if (typeof o.ech.l0 === "string") r.ech.l0 = o.ech.l0.slice(0, 30); if (o.ech.u0 === "u" || Object.hasOwn(M.UNITES, o.ech.u0)) r.ech.u0 = o.ech.u0; if (Array.isArray(o.ech.sys)) r.ech.sys = o.ech.sys.slice(0, 30).filter(s => Array.isArray(s) && s.length === 4).map(s => [String(s[0]).slice(0, 60), String(s[1]).slice(0, 30), String(s[2]).slice(0, 30), s[3] === "u" || Object.hasOwn(M.UNITES, s[3]) ? s[3] : "m"]); if (Array.isArray(o.ech.rep)) r.ech.rep = PLACABLES.filter(x => o.ech.rep.includes(x.id)).map(x => x.id); }
     for (const [g, l] of Object.entries(REGL)) for (const c of l) { const v = o[g]?.[c.c]; if (c.o ? c.o.some(x => x[0] === v) : typeof v === "number" && v >= c.min && v <= c.max) r[g][c.c] = v; }
     return r;
   }
@@ -36,10 +36,17 @@
   function systemes() {
     $("systemes").innerHTML = E.ech.sys.map((s, i) => `<div class="sys" data-i="${i}"><input class="nom" id="n${i}" data-c="0" aria-label="Nom" placeholder="Nom" value="${esc(s[0])}"><input id="a${i}" data-c="1" inputmode="decimal" aria-label="Taille ou minimum" placeholder="Taille" value="${esc(s[1])}"><input id="b${i}" data-c="2" inputmode="decimal" aria-label="Maximum, facultatif" placeholder="Max." value="${esc(s[2])}"><select id="u${i}" data-c="3" aria-label="Unité">${opts(s[3])}</select><button type="button" class="leger" aria-label="Retirer ${esc(s[0])}">×</button></div>`).join("");
   }
+  const signe = v => (v < 0 ? "−" : v > 0 ? "+" : "") + fr(Math.abs(v), 1);
+  function reperes(L0) { // L0 absent : référence invalide ou sans dimension de longueur
+    $("liste-reperes").innerHTML = REP.map(r => { const av = r.statut === "borne" ? "< " : "", ap = r.statut === "hypothese" ? " ?" : "", d = `<span>${esc(r.nom)}<small>${esc(r.note)}</small></span>`;
+      return `<tr><td>${r.m ? `<label><input type="checkbox" id="rep-${r.id}"${E.ech.rep.includes(r.id) ? " checked" : ""}>${d}</label>` : `<div class="sans">${d}</div>`}</td><td>${r.m ? av + puis(r.m) + " m" + ap : "?"}</td><td>${r.m && L0 ? av + signe(M.s(r.m, L0)) + ap : "?"}</td></tr>`; }).join("");
+  }
+  const puis = x => { if (x >= 1 && x < 100) return fr(x); const e = Math.round(Math.log10(x / 3) + .02), m = x / 10 ** e, t = "10" + String(e).replace(/./g, c => "⁰¹²³⁴⁵⁶⁷⁸⁹"["0123456789".indexOf(c)] || "⁻"); return Math.abs(m - 1) < 1e-6 ? t : fr(m) + " × " + t; };
   function echelles() {
     const r = $("r-echelles"), dit = (t, stop) => { r.textContent = t; r.classList.toggle("stop", !!stop); };
     const l0 = nombre(E.ech.l0), arb = E.ech.u0 === "u", erreurs = [], ok = [];
     const vide = () => { $("g-echelles").innerHTML = ""; $("ecarts").innerHTML = ""; };
+    reperes(l0 > 0 && Number.isFinite(l0) && !arb ? M.enBase(l0, E.ech.u0) : 0);
     if (!(l0 > 0) || !Number.isFinite(l0)) { vide(); return dit("La référence L₀ doit être un nombre strictement positif.", true); }
     const L0 = M.enBase(l0, E.ech.u0);
     E.ech.sys.forEach(([n, a, b, u]) => {
@@ -50,20 +57,24 @@
       if (!M.memeDimension(u, E.ech.u0)) return erreurs.push(`${nom} : l'unité « ${u} » n'a pas la même dimension que la référence « ${E.ech.u0} ».`);
       const lo = M.enBase(v, u), hi = M.enBase(w, u); ok.push({ nom, lo, hi, c: M.centreLog(lo, hi), s1: M.s(lo, L0), s2: M.s(hi, L0) });
     });
+    if (E.ech.rep.length) { if (arb) erreurs.push("L'échelle des tailles est en mètres : choisir une unité de longueur pour L₀."); else for (const r of PLACABLES) if (E.ech.rep.includes(r.id)) { const v = M.s(r.m, L0); ok.push({ nom: r.nom, lo: r.m, hi: r.m, c: r.m, s1: v, s2: v, statut: r.statut }); } }
     ok.sort((a, b) => a.c - b.c);
     if (!ok.length) { vide(); return dit(erreurs[0] || "Ajouter un système pour le placer sur l'axe.", !!erreurs.length); }
     const min = Math.floor(Math.min(0, ...ok.map(o => o.s1)) - .6), max = Math.ceil(Math.max(0, ...ok.map(o => o.s2)) + .6);
-    svg("g-echelles", 70 + ok.length * 46, (W, H) => {
+    const pasY = ok.length > 8 ? 36 : 46;
+    svg("g-echelles", 70 + ok.length * pasY, (W, H) => {
       const x = s => 14 + (s - min) / (max - min) * (W - 28), pas = [1, 2, 5, 10, 20, 50, 100].find(p => (max - min) / p * 34 < W) || 200; let g = "";
       for (let s = Math.ceil(min / pas) * pas; s <= max; s += pas) g += ligne(x(s), 8, x(s), H - 34, s ? "var(--trait)" : Y, s ? "" : 'stroke-width="2"') + txt(x(s), H - 20, s > 0 ? "+" + s : s < 0 ? "−" + -s : "0");
-      ok.forEach((o, i) => { const y = 40 + i * 46, a = x(o.s1), b = x(o.s2), cx = (a + b) / 2, an = cx < W * .25 ? "start" : cx > W * .75 ? "end" : "middle", tx = an === "start" ? a - 6 : an === "end" ? b + 6 : cx;
-        g += (b - a > 3 ? `<rect x="${a}" y="${y - 5}" width="${b - a}" height="10" fill="${P}" opacity=".75"/>` : `<path d="M${cx} ${y - 9}l7 9-7 9-7-9z" fill="${P}"/>`) + txt(Math.max(4, Math.min(W - 4, tx)), y - 14, o.nom.length > 34 ? o.nom.slice(0, 33) + "…" : o.nom, an, 'style="fill:var(--encre);font-size:15px"'); });
+      ok.forEach((o, i) => { const y = 40 + i * pasY, a = x(o.s1), b = x(o.s2), cx = (a + b) / 2, an = cx < W * .25 ? "start" : cx > W * .75 ? "end" : "middle", tx = an === "start" ? a - 6 : an === "end" ? b + 6 : cx;
+        g += (b - a > 3 ? `<rect x="${a}" y="${y - 5}" width="${b - a}" height="10" fill="${P}" opacity=".75"/>` : o.statut === "borne" ? `<path d="M${cx} ${y - 7}v14M${cx} ${y}h-22m7-6l-7 6 7 6" fill="none" stroke="${P}" stroke-width="2"/>` : `<path d="M${cx} ${y - 9}l7 9-7 9-7-9z" ${o.statut ? `fill="var(--fond)" stroke="${P}" stroke-width="1.6" stroke-dasharray="3 2"` : `fill="${P}"`}/>`) + txt(Math.max(4, Math.min(W - 4, tx)), y - 14, o.nom.length > 34 ? o.nom.slice(0, 33) + "…" : o.nom, an, 'style="fill:var(--encre);font-size:15px"'); });
       return g + txt(W - 4, H - 5, "s, en ordres de grandeur", "end");
     });
-    $("ecarts").innerHTML = ok.slice(1).map((o, i) => { const p = ok[i], rec = M.recouvrement([p.lo, p.hi], [o.lo, o.hi]); return `<tr><td>${esc(p.nom)} → ${esc(o.nom)}${rec > 0 ? `<br><span class="doux">se recouvrent sur ${fr(rec)}</span>` : ""}</td><td>${sci(o.c / p.c)}</td><td>${fr(M.s(o.c, p.c))}</td></tr>`; }).join("");
+    $("ecarts").innerHTML = ok.slice(1).map((o, i) => { const p = ok[i], rec = M.recouvrement([p.lo, p.hi], [o.lo, o.hi]), av = p.statut === "borne" ? "> " : o.statut === "borne" ? "< " : "", hyp = [p, o].some(z => z.statut === "hypothese"); return `<tr><td>${esc(p.nom)} → ${esc(o.nom)}${rec > 0 ? `<br><span class="doux">se recouvrent sur ${fr(rec)}</span>` : ""}${hyp ? '<br><span class="doux">repose sur une hypothèse</span>' : ""}</td><td>${av}${sci(o.c / p.c)}</td><td>${av}${fr(M.s(o.c, p.c))}</td></tr>`; }).join("");
     if (erreurs.length) return dit(erreurs.join(" "), true);
-    const p = ok[0], d = ok.at(-1);
-    dit(ok.length > 1 ? `De « ${p.nom} » à « ${d.nom} » : un facteur ${sci(d.c / p.c)}, soit ${fr(M.s(d.c, p.c))} ordres de grandeur.` : `« ${p.nom} » se place à s = ${fr(M.s(p.c, L0))} de la référence.`);
+    const sur = ok.filter(o => !o.statut), hors = ok.filter(o => o.statut);
+    if (!sur.length) return dit(hors.map(o => o.nom).join(" et ") + " : aucune taille mesurée, donc aucun écart à calculer.");
+    const p = sur[0], d = sur.at(-1), reste = hors.map(o => ` ${o.nom} : ${o.statut === "borne" ? "limite supérieure" : "hypothèse"}, hors de ce calcul.`).join("");
+    dit((sur.length > 1 ? `De « ${p.nom} » à « ${d.nom} » : un facteur ${sci(d.c / p.c)}, soit ${fr(M.s(d.c, p.c))} ordres de grandeur.` : `« ${p.nom} » se place à s = ${fr(M.s(p.c, L0))} de la référence.`) + reste);
   }
 
   // B. Observabilité
@@ -113,8 +124,11 @@
   $("u0").addEventListener("change", e => { E.ech.u0 = e.target.value; echelles(); garde(); });
   $("systemes").addEventListener("input", e => { const i = e.target.closest(".sys")?.dataset.i; if (i !== undefined && e.target.dataset.c) { E.ech.sys[i][e.target.dataset.c] = e.target.value; echelles(); garde(); } });
   $("systemes").addEventListener("click", e => { if (e.target.closest("button")) { E.ech.sys.splice(e.target.closest(".sys").dataset.i, 1); toutEch(); } });
+  $("liste-reperes").addEventListener("change", e => { const id = e.target.id.slice(4); E.ech.rep = E.ech.rep.filter(x => x !== id); if (e.target.checked) E.ech.rep.push(id); echelles(); garde(); $("rep-" + id).focus(); });
+  $("rep-tout").addEventListener("click", () => { E.ech.rep = PLACABLES.map(r => r.id); echelles(); garde(); });
+  $("rep-rien").addEventListener("click", () => { E.ech.rep = []; echelles(); garde(); });
   $("ajout").addEventListener("click", () => { E.ech.sys.push(["", "", "", E.ech.u0]); toutEch(); $("n" + (E.ech.sys.length - 1)).focus(); });
-  $("abstrait").addEventListener("click", () => { E.ech = { l0: "1", u0: "u", sys: copie(ABSTRAIT) }; toutEch(); });
+  $("abstrait").addEventListener("click", () => { E.ech = { l0: "1", u0: "u", sys: copie(ABSTRAIT), rep: [] }; toutEch(); });
   $("depart").addEventListener("click", () => { E.ech = copie(base.ech); toutEch(); });
 
   const VUES = ["echelles", "observabilite", "temporalites"];
@@ -122,7 +136,7 @@
   function vue() { const h = VUES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "echelles"; for (const x of VUES) { $(x).hidden = x !== h; const b = $("t-" + x); b.setAttribute("aria-selected", x === h); b.tabIndex = x === h ? 0 : -1; } dessiner(); }
   VUES.forEach((x, i) => { $("t-" + x).addEventListener("click", () => { history.replaceState(null, "", "#" + x); vue(); }); $("t-" + x).addEventListener("keydown", e => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? 2 : 0; if (d) { const y = VUES[(i + d) % 3]; $("t-" + y).click(); $("t-" + y).focus(); } }); });
   addEventListener("hashchange", vue);
-  $("copier").addEventListener("click", async () => { const t = JSON.stringify({ version: "0.1", ...E }); try { await navigator.clipboard.writeText(t); $("message").textContent = "Réglages copiés. À coller dans une note pour refaire le même calcul plus tard."; } catch { $("reprise").hidden = false; $("texte-reglages").value = t; $("texte-reglages").select(); $("message").textContent = "La copie automatique est refusée ici : copier le texte ci-dessus."; } });
+  $("copier").addEventListener("click", async () => { const t = JSON.stringify({ version: "0.2", ...E }); try { await navigator.clipboard.writeText(t); $("message").textContent = "Réglages copiés. À coller dans une note pour refaire le même calcul plus tard."; } catch { $("reprise").hidden = false; $("texte-reglages").value = t; $("texte-reglages").select(); $("message").textContent = "La copie automatique est refusée ici : copier le texte ci-dessus."; } });
   $("coller").addEventListener("click", () => { $("reprise").hidden = !$("reprise").hidden; if (!$("reprise").hidden) $("texte-reglages").focus(); });
   $("valider").addEventListener("click", () => { const r = lire($("texte-reglages").value); if (!r) { $("message").textContent = "Ce texte ne contient pas de réglages Continuum."; return; } E = r; toutEch(); reglages(); dessiner(); $("reprise").hidden = true; $("message").textContent = "Réglages repris."; });
   $("l0").value = E.ech.l0; $("u0").innerHTML = opts(E.ech.u0); systemes(); reglages(); vue();

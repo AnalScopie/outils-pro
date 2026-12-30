@@ -11,6 +11,10 @@
 <section id="echelles" role="tabpanel" aria-labelledby="t-echelles">
 <div class="graphe" id="g-echelles"></div>
 <p class="lecture" id="r-echelles" aria-live="polite"></p>
+<details id="reperes"><summary>Échelle des tailles, de la corde à l'univers observable</summary><p class="petit doux">Cocher un niveau le place sur l'axe, à côté des systèmes. Ce sont des ordres de grandeur, pas des mesures exactes.</p>
+<div class="boutons"><button id="rep-tout" type="button">Placer toute l'échelle</button><button id="rep-rien" type="button" class="leger">Tout retirer</button></div>
+<div class="table"><table><thead><tr><th>Niveau</th><th>Taille</th><th>s</th></tr></thead><tbody id="liste-reperes"></tbody></table></div>
+<p class="petit doux">Losange plein : taille mesurée. Flèche : limite supérieure, la vraie taille est plus petite ou nulle. Losange creux : hypothèse. Sélection d'après « The Ladder of Scales » (Mathemetica), valeurs recoupées.</p></details>
 <div class="deux"><div><h2>Référence L₀</h2><p class="petit doux">Le zéro de l'axe. Le changer déplace tout, mais ne change aucun écart.</p>
 <div class="ligne"><label>Valeur<input id="l0" inputmode="decimal"></label><label>Unité<select id="u0"></select></label></div>
 <div class="table"><table><thead><tr><th>Écart entre voisins</th><th>Rapport</th><th>Ordres de grandeur</th></tr></thead><tbody id="ecarts"></tbody></table></div></div>
@@ -35,6 +39,6 @@
 <details><summary>Méthode</summary><p>Horizon H = 1000, sans unité. Le spectre est un périodogramme par transformée de Fourier directe, moyenne retirée ; sa finesse dépend de la durée observée, et une période plus courte que deux pas d'échantillonnage est repliée.</p><p>Kuramoto : champ moyen, fréquences propres gaussiennes centrées, intégration Runge-Kutta 4. Le même système est recalculé avec un pas deux fois plus petit et comparé sur la grille commune : c'est un contrôle de sensibilité au pas, pas une preuve de convergence dans tous les régimes.</p></details>
 </section>
 <footer class="petit doux"><div class="boutons"><button id="copier" type="button" class="leger">Copier les réglages</button><button id="coller" type="button" class="leger">Reprendre des réglages</button></div><div id="reprise" hidden><label>Réglages copiés<textarea id="texte-reglages" rows="3"></textarea></label><button id="valider" type="button">Appliquer</button></div><p id="message" aria-live="polite"></p>
-<p>Continuum, version d'atelier 0.1. Réécriture d'après le compte rendu du projet (novembre 2026) ; les démonstrateurs d'origine restent la référence. Anne Povie.</p></footer>
+<p>Continuum, version d'atelier 0.2. Réécriture d'après le compte rendu du projet (novembre 2026) ; les démonstrateurs d'origine restent la référence. Anne Povie.</p></footer>
 </main>
-<script src="moteur.js"></script><script src="continuum.js"></script></body></html>
+<script src="moteur.js"></script><script src="reperes.js"></script><script src="continuum.js"></script></body></html>

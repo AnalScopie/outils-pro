@@ -20,4 +20,7 @@ t("signal constant sans pic", () => ok.equal(M.spectre([1, 1, 1, 1], 1).pic, nul
 const Q = { N: 60, sigma: 1, duree: 30, h: .1, graine: 3 };
 t("Kuramoto : pas de couplage, pas d'ordre ; fort couplage, synchronie", () => { const m = K => { const r = M.kuramoto({ ...Q, K }).slice(-100); return r.reduce((a, b) => a + b) / 100; }; ok(m(0) < .35); ok(m(6) > .9); });
 t("Kuramoto : erreur en h^4", () => { const e = h => M.comparerPas({ ...Q, K: 2, h }).rms; const r = e(.2) / e(.1); ok(r > 8 && r < 40, "rapport " + r); });
+const R = require("../continuum/reperes.js");
+t("échelle des tailles : du plus grand au plus petit, sans doublon", () => { const m = R.filter(r => r.m).map(r => r.m); ok(m.every((x, i) => !i || x < m[i - 1])); ok.equal(new Set(R.map(r => r.id)).size, R.length); });
+t("ce qui n'est pas mesuré est signalé", () => ok.deepEqual(R.filter(r => r.statut || !r.m).map(r => r.id), ["multivers", "quark", "corde"]));
 console.log(n + " contrôles réussis");

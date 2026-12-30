@@ -1,0 +1,119 @@
+/* Vitrine, style de nuit turquoise : ciel, port de Saint-Nazaire, fer de météorite. S'ajoute à charte.css et vitrine.css ; ne change ni les places ni les liens de la carte. */
+@font-face{font-family:"Jost";font-weight:400;font-display:swap;src:url(polices/jost-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Jost";font-weight:500;font-display:swap;src:url(polices/jost-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Jost";font-weight:700;font-display:swap;src:url(polices/jost-latin-700-normal.woff2) format("woff2")}
+:root{--ciel:url(nuit.webp);--fer:url(meteorite.webp)}
+body,button,.bouton,.carte text,.regle text,h1,h2,h3{font-family:"Jost",system-ui,sans-serif}
+/* Palette métal : acier, argent brossé, liserés bleu marine. Claire quel que soit le réglage du téléphone */
+:root,:root[data-theme]{color-scheme:light!important;--encre:#0d303a;--doux:#3f636d;--clair:#0d303a;--clair2:#2e5762;--feuille:#fff;--sur:#fff;--arete:#fff;
+--marine:#0e3b48;--s1:#f3f9fa;--s2:#d0e0e4;--socle:#dcebef;--creux:#7d959b;--trait:#aabcc1;--petrole:#0d6076;--v1:#336573;--v2:#0e3b48;--lien:#3b6773;--p1:#1f4853;--p2:#0a2d37;
+--nuit:transparent;--fond:var(--socle);--pyrite:var(--petrole);
+--brosse:repeating-linear-gradient(90deg,#ffffff1a 0 1px,#0000 1px 3px,#13384207 3px 4px,#0000 4px 7px);--metal:linear-gradient(172deg,#fbfdfd,#dde9ec 46%,#ecf5f7 54%,#c8dbe0);
+--d1:#378b9f;--d2:#0b6279;--d3:#1d2629;--d4:#7d9398;--d5:#1393b3;--d6:#47585d}
+body{background-color:var(--socle)}body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--ciel) center/cover}
+.hero{position:relative;background:none}
+.hero .large{position:relative}
+.scene{border:1px solid var(--marine);border-radius:5px;background:linear-gradient(155deg,#f9feffe0,#e7f3f6c4);box-shadow:0 0 0 5px #dae8ec,0 0 0 6px var(--marine),inset 0 2px 0 #fff,inset 0 -2px 0 color-mix(in srgb,var(--creux) 45%,#0000),0 2px 3px color-mix(in srgb,var(--creux) 60%,#0000),0 24px 44px -16px var(--creux)}
+#panneau{border:0!important;background:var(--brosse),var(--metal);box-shadow:inset 1px 1px 0 var(--marine);border-radius:0 0 4px 4px}
+@media(min-width:900px){#panneau{border-radius:0 4px 4px 0}}
+#panneau li{gap:14px}
+#panneau button{display:flex;width:100%;padding:10px 14px;margin:0;border-radius:3px;background:linear-gradient(170deg,#fff,#e1edf0);box-shadow:0 0 0 1px var(--marine),inset 0 1px 0 #fff,inset 0 -2px 0 color-mix(in srgb,var(--creux) 45%,#0000),0 4px 9px -2px var(--creux);transition:transform .12s,box-shadow .12s}
+#panneau li:has(button){align-items:center}
+#panneau button:hover{background:#fff}
+#panneau button:active{transform:translateY(2px);box-shadow:0 0 0 1px var(--marine),inset 0 3px 7px var(--creux)}
+#panneau a{color:var(--petrole)}.carte text{fill:var(--encre);stroke:#f3fafbe6}.carte line{stroke:var(--lien)}
+.losange{width:26px;height:26px;transform:none;background:none;margin:0!important;align-self:start}.losange svg{display:block;width:100%;height:100%;overflow:visible}
+.liste .losange{margin-top:-1px!important}.liste li{grid-template-columns:40px minmax(0,1fr)!important}#panneau li{align-items:center}#panneau li .losange{align-self:center}.fil .losange{align-self:center}
+/* carte : même dessin, autre matière */
+.cr{transition:transform .16s;filter:drop-shadow(0 3px 2.5px color-mix(in srgb,var(--p2) 45%,#0000))}
+.n:hover .cr{transform:scale(1.12)}.n.sel .cr{transform:scale(1.22)}.n:active .cr{transform:translateY(2px) scale(.9);filter:none}
+/* dalles : relief au repos, enfoncement à l'appui */
+.bande:not(.hero):not(footer){background:#eff8fa99;border-block:1px solid var(--marine)}.bande.feuille:not(.hero):not(footer){background:none}
+.liste li{padding:20px;border:0;border-radius:4px;margin:0;background:var(--brosse),linear-gradient(172deg,#fcfefef2,#e2eef1f0 60%,#eef7f9f0);box-shadow:0 0 0 1px var(--marine),inset 0 1px 0 var(--arete),0 1px 1px color-mix(in srgb,var(--creux) 70%,#0000),0 9px 20px -9px var(--creux);transition:transform .14s,box-shadow .14s;position:relative}
+.liste,.groupe .liste{display:grid;gap:18px}.liste.deux{column-gap:22px}
+.liste li:has(h3 a):hover{transform:translateY(-2px)}
+.liste li:has(h3 a):active{transform:translateY(2px);box-shadow:0 0 0 1px var(--marine),inset 0 3px 8px color-mix(in srgb,var(--creux) 80%,#0000)}
+.liste h3 a{text-decoration:none}.liste h3 a:hover{text-decoration:underline}
+.liste li:has(h3 a) h3 a::after{content:"";position:absolute;inset:0}.liste .etat a{position:relative;z-index:1}
+.dom{border:0!important}
+.bouton{border:0;border-radius:3px;background:linear-gradient(176deg,#518391,#225361 48%,#12414e 52%,#21505d);color:#fff;box-shadow:inset 0 1px 0 #ffffff59,inset 0 -2px 0 #0004,0 6px 14px -4px var(--v2);transition:transform .12s,box-shadow .12s}
+.bouton.leger{background:var(--metal);color:var(--marine);box-shadow:0 0 0 1px var(--marine),inset 0 1px 0 var(--arete),0 4px 10px -3px var(--creux)}
+.bouton:active{transform:translateY(2px);box-shadow:inset 0 3px 8px #0007}
+footer{--clair:#fff;--clair2:#def8ff;background:var(--acierbleu);border-top:3px double #b4ced4}.bas{border-color:#fff4}
+.barre h1,.hero nav a{color:var(--encre)}.accueil .barre{padding:4px 14px;margin-inline:-6px;border:1px solid var(--marine);border-radius:5px;background:var(--brosse),var(--metal);box-shadow:inset 0 1px 0 #fff,0 5px 12px -6px var(--marine)}.accueil{padding-top:12px}.accueil .barre{margin-bottom:20px}
+@media(max-width:600px){.hero nav{column-gap:16px}.accueil .barre{padding:4px 10px}.hero nav a{font-size:15px}}
+/* Pièces de métal */
+.pan{stroke-width:.4}.bord{stroke:#07242c;stroke-width:1}#panneau .bord{stroke:#d1e5ea;stroke-width:1.3}
+.cr{filter:drop-shadow(0 2px 1.5px #04232c99)}
+/* Plus de bleu marine */
+:root{--acierbleu:repeating-linear-gradient(90deg,#ffffff08 0 1px,#0000 1px 3px,#0000000f 3px 4px,#0000 4px 7px),linear-gradient(176deg,#225c6b,#104351 45%,#0a333e)}
+.accueil .barre{background:var(--acierbleu);border-color:#04212a;box-shadow:inset 0 2px 0 #5090a2,inset 2px 0 0 #316d7e,inset 0 -3px 0 #031b22,0 8px 16px -6px #04232cb3}
+.barre h1,.hero nav a,.hero nav a:hover{color:#eef7fa}
+.scene{border-color:#04212a;box-shadow:0 0 0 1px #04212a,inset 0 3px 8px #04232c4d,0 26px 44px -14px #04232ca6;outline:8px solid #144b5a;outline-offset:0;border-radius:3px}
+.accueil .barre{margin-inline:-9px;margin-bottom:26px}
+#panneau{--clair:#eef7fa;--clair2:#bddbe3;background:var(--acierbleu);box-shadow:inset 2px 2px 0 #3d7d8f,inset -2px -2px 0 #04212a;border-radius:0}
+#panneau a{color:#afefff}
+#panneau button{--clair:#0d303a;--clair2:#2e5762}
+/* Encadrés en relief : arête claire en haut à gauche, arête sombre en bas à droite */
+.liste li{border-radius:3px;background:var(--brosse),linear-gradient(172deg,#f0f7f8,#d3e4e8 60%,#e0ecef);box-shadow:0 0 0 1.5px var(--marine),inset 3px 3px 0 #fff,inset -3px -3px 0 #95adb3,0 3px 0 1px #0e3b48,0 16px 22px -10px #04232ca6}
+.liste li:has(h3 a):active{transform:translateY(3px);box-shadow:0 0 0 1.5px var(--marine),inset 3px 3px 0 #95adb3,inset -3px -3px 0 #fff}
+#panneau button{box-shadow:0 0 0 1px #04212a,inset 2px 2px 0 #fff,inset -2px -2px 0 #95adb3,0 4px 8px #01161cb3;background:linear-gradient(172deg,#f0f7f8,#cfe2e7)}
+#panneau button:active{box-shadow:0 0 0 1px #04212a,inset 2px 2px 0 #95adb3,inset -2px -2px 0 #fff}
+.bouton{background:var(--acierbleu);box-shadow:0 0 0 1px #04212a,inset 2px 2px 0 #5090a2,inset -2px -2px 0 #031b22,0 7px 12px -4px #04232cb3}
+.bouton.leger{background:var(--metal);box-shadow:0 0 0 1px var(--marine),inset 2px 2px 0 #fff,inset -2px -2px 0 #95adb3,0 7px 12px -4px #04232c80}
+h2,.dom{color:var(--marine)}footer h2,#panneau h2{color:#eef7fa}.bande:not(.hero):not(footer){border-block-width:3px}
+@media(max-width:600px){.scene{outline-width:6px}.accueil .barre{margin-inline:-7px;margin-bottom:20px}}
+/* Version nuit : ciel, port de Saint-Nazaire, fins traits d'or */
+.port{display:none}
+:root[data-p=nuit]{--socle:#051e25;--encre:#e3f2f6;--doux:#a2c6cf;--clair2:#b1d5de;--clair:#ecf7fa;--petrole:#9fecff;--trait:#295b69;--feuille:#082d37;--pyrite:#d2ac55;--or:#c9a24b;--lien:#60aec2;--s1:#08303b;
+--l1:#41ddff;--l2:#7dddff;--l3:#e0703f;--l4:#45c49a;--l5:#4fd0e6;--l6:#e3bd57}
+:root[data-p=nuit] .port{display:block;width:calc(100% + 2*max(5vw,18px));margin:26px calc(-1*max(5vw,18px)) 0;height:clamp(110px,13vw,190px)}
+:root[data-p=nuit] .hero{padding-bottom:0}
+:root[data-p=nuit] .scene{background:linear-gradient(155deg,#08313cd9,#04212ac7);outline-color:#0c3540;border-color:var(--or);box-shadow:0 0 0 1px #000,inset 0 3px 14px #0009,0 26px 44px -14px #000}
+:root[data-p=nuit] .carte text{fill:#e3f2f6;stroke:#052731}
+:root[data-p=nuit] .bord{stroke:var(--l);stroke-width:1.3}
+:root[data-p=nuit] .n.sel .cr{filter:drop-shadow(0 0 5px var(--l))}
+:root[data-p=nuit] .accueil .barre{border-color:var(--or)}
+:root[data-p=nuit] .bande:not(.hero):not(footer){background:#052027b8;border-color:#c9a24b80;border-block-width:1px}
+:root[data-p=nuit] .bande.feuille:not(.hero):not(footer){background:none}
+:root[data-p=nuit] #panneau button{--clair:#ecf7fa;--clair2:#b1d5de;background:linear-gradient(172deg,#2a5b69,#184552);box-shadow:0 0 0 1px #030e11,inset 2px 2px 0 #4d8d9f,inset -2px -2px 0 #092a34,0 4px 8px #000a}
+:root[data-p=nuit] :is(h2,.dom){color:#ecf7fa}
+:root[data-p=nuit] footer{border-top:1px solid var(--or)}
+:root[data-p=nuit] :focus-visible{outline-color:var(--or)}
+:root[data-p=nuit] #panneau .bord{stroke:var(--l)}
+/* Nuit autour, acier là où on lit */
+:root[data-p=nuit] :is(.liste li,.cont){--encre:#0d303a;--doux:#3f636d;--petrole:#0d6076;--trait:#aabcc1;--feuille:#fff;--pyrite:#0d6076;color:var(--encre)}
+:root[data-p=nuit] .cont{padding:clamp(22px,3.4vw,44px);border-radius:3px;background:var(--brosse),linear-gradient(172deg,#f0f7f8,#d3e4e8 60%,#e0ecef);box-shadow:0 0 0 1.5px var(--marine),inset 3px 3px 0 #fff,inset -3px -3px 0 #95adb3,0 3px 0 1px #030e11,0 22px 30px -12px #000}
+:root[data-p=nuit] .cont h2{color:#0e3b48}
+:root[data-p=nuit] .liste .bord{stroke:#07242c;stroke-width:1}
+@media(max-width:600px){.cont .regle{margin-inline:-18px}}
+.quartier{display:block;overflow:visible;width:100%;height:clamp(168px,24.7vw,430px)}
+/* Fer de météorite : figures de Widmanstätten, légères, à la place de l'acier brossé */
+:root{--plaque:linear-gradient(168deg,#f7fcfdb8,#cfe4e973 48%,#ecf6f88c 62%,#c6dee380),var(--fer) 0 0/620px;--biseau:0 0 0 1.5px var(--marine),inset 3px 3px 0 #fff,inset -3px -3px 0 #95adb3,0 3px 0 1px #030e11,0 22px 30px -12px #000}
+:root[data-p=nuit] :is(.liste li,.cont){background:var(--plaque)}
+.liste li:nth-child(3n+2){background-position:0 0,-210px -330px!important}.liste li:nth-child(3n){background-position:0 0,-430px -140px!important}
+.bouton.leger{background:var(--plaque)}
+:root[data-p=nuit] .scene{--encre:#0d303a;--clair:#0d303a;--clair2:#2e5762;--petrole:#0d6076;background:var(--plaque);background-position:0 0,-90px -60px;border:1px solid var(--marine);outline:0;box-shadow:var(--biseau)}
+:root[data-p=nuit] .carte text{fill:#092d37;stroke:#e8f2f5;stroke-width:4.5}.carte text{font-weight:400}
+:root[data-p=nuit] .carte line{stroke:#205969}
+:root[data-p=nuit] :is(.carte,#panneau) .bord{stroke:#07242c;stroke-width:1}
+:root[data-p=nuit] .n.sel .cr{filter:drop-shadow(0 3px 3px #04232cb3)}
+:root[data-p=nuit] #panneau{--clair:#0d303a;--clair2:#2e5762;background:#e1edf08c;box-shadow:inset 1px 0 0 #7d959b,inset 2px 0 0 #fff}
+@media(max-width:899px){:root[data-p=nuit] #panneau{box-shadow:inset 0 1px 0 #7d959b,inset 0 2px 0 #fff}}
+:root[data-p=nuit] #panneau h2{color:#0e3b48}:root[data-p=nuit] #panneau a{color:#0d6076}
+:root[data-p=nuit] #panneau button{--clair:#ecf7fa;--clair2:#bddbe3}
+/* Titres façon « daddy-o » : Jost gras, capitales un peu espacées. Cases allégées. */
+h1,h2,h3,.dom,.barre h1{font-weight:700;text-transform:uppercase;letter-spacing:.045em}
+.barre h1{font:700 15px/1.4 "Jost",system-ui,sans-serif}
+h2{font-size:clamp(21px,2.5vw,28px)}.dom{font-size:17px;line-height:1.35}
+#panneau h2{font-size:19px;line-height:1.25}#panneau p{font-size:15px;line-height:1.5}#panneau button{font-size:15px;font-weight:500}#panneau button span{font-size:13.5px;font-weight:400}
+.liste li{padding:15px 18px 16px;grid-template-columns:34px minmax(0,1fr)!important}.liste .losange{width:21px;height:21px;margin-top:0!important}
+.liste h3{font-size:14.5px;line-height:1.35;letter-spacing:.035em}.liste p{font-size:15px;line-height:1.45;margin-top:4px}.liste .etat{font-size:13.5px}
+.cont p{font-size:16px;line-height:1.5}.chapo{font-size:16.5px;line-height:1.5}.bouton{font-size:15px;letter-spacing:.01em}
+.carte text{font-size:13.5px;font-weight:500!important}
+/* Pages des travaux */
+.ph{text-transform:none}
+:root[data-p=nuit] .article{--encre:#0d303a;--doux:#3f636d;--petrole:#0d6076;--trait:#aabcc1;--feuille:#ffffffb3;--pyrite:#0d6076;color:var(--encre);background:var(--plaque);box-shadow:var(--biseau);border-radius:3px;padding:clamp(22px,3.4vw,44px)}
+:root[data-p=nuit] .article h2{color:#0e3b48;font-size:19px}
+.court nav{margin-bottom:clamp(20px,3vw,36px)}.court h1{font-size:clamp(23px,3.2vw,34px);line-height:1.2}.article p{font-size:16px}.article .chapo{font-size:17.5px}
+:root[data-p=nuit] .court{padding-bottom:clamp(22px,3vw,36px)}

@@ -61,7 +61,7 @@
     { id: "mandataires", court: "Mandataires citoyens", d: "cite", theme: "Réforme démocratique", genre: "chantier", titre: "Mandataires citoyens de proximité", texte: "Réflexion en cours." },
     { id: "constitution", court: "Constitution européenne", d: "cite", theme: "Réforme démocratique", genre: "chantier", titre: "Une Constitution fédérale européenne", texte: "Réflexion au long cours." },
     { id: "ph-sols", court: "Sols et santé", d: "terre", theme: "Terroir", genre: "chantier", titre: "pH des sols, peuples anciens et santé", texte: "Une question de recherche ancienne, reprise en 2026 : que garde un corps du terroir de ses ancêtres ?" },
-    { id: "hydrological-law", court: "Hydrological Law", d: "terre", theme: "Eau et peuplement", genre: "recherche", etat: "Jeu de données et modèle déposés, non relus par des pairs", an: 2026, doi: "10.5281/zenodo.18210145", lg: "en",
+    { id: "hydrological-law", court: "Hydrological Law", d: "terre", theme: "Eau et peuplement", genre: "recherche", etat: "Jeu de données et modèle déposés, non relus par des pairs", an: 2026, depot: "https://zenodo.org/records/18210145", lg: "en",
       titre: "Hydrological Law of Monumental Site Distribution – Global MVP Dataset & Model",
       texte: "La répartition des sites monumentaux anciens regardée à travers l'eau : un premier jeu de données mondial et son modèle." },
     { id: "carte-associations", court: "Carte des associations", d: "territoire", theme: "Cartographie", genre: "outil", etat: "En ligne", an: 2026, lien: "https://analscopie.github.io/registre-doleances/carte-associations/", action: "Ouvrir la carte",

@@ -4,6 +4,8 @@ const BASE = "https://analscopie.github.io/outils-pro/anne-povie/", ORCID = "htt
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const T = Object.fromEntries(D.travaux.map(t => [t.id, t]));
 D.liens.forEach(l => { if (!T[l[0]] || !T[l[1]]) throw Error("Lien inconnu : " + l); });
+// doi : DOI vérifié auprès de DataCite. depot : adresse Zenodo seule, quand le DOI n'est pas enregistré.
+const adr = t => t.doi ? "https://doi.org/" + t.doi : t.depot || "";
 const los = d => `<span class="losange">${icone(d)}</span>`;
 const titre = t => esc(t).replace(/^pH /, '<span class="ph">pH</span> '); // les titres sont en capitales, pH garde sa minuscule
 const voisins = id => D.liens.filter(l => l[0] === id || l[1] === id).map(l => [T[l[0] === id ? l[1] : l[0]], l[2]]);
@@ -17,7 +19,7 @@ const tete = (r, titre, desc, u, o) => `<!DOCTYPE html>
 <meta name="theme-color" content="#0f333d"><link rel="manifest" href="${r}manifest.webmanifest"><link rel="icon" href="${r}icone-192.png"><link rel="stylesheet" href="${r}charte.css"><link rel="stylesheet" href="${r}vitrine.css"><link rel="stylesheet" href="${r}nuit.css">
 ${ld(o)}</head><body>`;
 const pied = r => `<img class="quartier" src="${r}quartier.svg" alt=""><footer class="bande" id="contact"><div class="large contact"><div><h2>Écrire à Anne Povie</h2><p>Pour une question, une mission, une collaboration de recherche.</p></div><p class="adresses" id="adresses"><a href="${IN}" rel="me">LinkedIn</a><a href="${ORCID}" rel="me">ORCID 0009-0009-6975-9764</a></p><p class="bas"><span>Anne Povie, Saint-Nazaire, 2026</span></p></div></footer><script src="${r}contact.js"></script><script src="${r}commun.js"></script>`;
-const carteT = (t, r) => { const u = url(t, r); return `<li id="${t.id}">${los(t.d)}<div><h3>${u ? `<a href="${u}"${t.lg ? ` lang="${t.lg}"` : ""}>${titre(t.titre)}</a>` : titre(t.titre)}</h3><p>${esc(t.texte)}</p><p class="etat">${esc(t.etat || "En chantier")}${t.doi ? ` · <a href="https://doi.org/${t.doi}">DOI ${t.doi}</a>` : ""}</p></div></li>`; };
+const carteT = (t, r) => { const u = url(t, r); return `<li id="${t.id}">${los(t.d)}<div><h3>${u ? `<a href="${u}"${t.lg ? ` lang="${t.lg}"` : ""}>${titre(t.titre)}</a>` : titre(t.titre)}</h3><p>${esc(t.texte)}</p><p class="etat">${esc(t.etat || "En chantier")}${adr(t) ? ` · <a href="${adr(t)}">${t.doi ? "DOI " + t.doi : "Dépôt Zenodo"}</a>` : ""}</p></div></li>`; };
 
 // Accueil
 const outils = D.travaux.filter(t => t.genre === "outil" && t.id !== "continuum"), chantier = D.travaux.filter(t => t.genre === "chantier"), rech = D.travaux.filter(t => t.genre === "recherche");
@@ -38,10 +40,10 @@ fs.rmSync(path.join(R, "travaux"), { recursive: true, force: true });
 const pages = D.travaux.filter(t => t.genre !== "chantier");
 for (const t of pages) {
   const u = BASE + "travaux/" + t.id + "/", r = "../../", v = voisins(t.id), dir = path.join(R, "travaux", t.id), autres = D.travaux.filter(x => x.d === t.d && x.id !== t.id && !v.some(y => y[0].id === x.id));
-  const o = { "@type": t.doi ? "ScholarlyArticle" : t.genre === "outil" ? "WebApplication" : "CreativeWork", name: t.titre, description: t.texte, author: personne, url: u, ...(t.doi ? { headline: t.titre, identifier: "https://doi.org/" + t.doi, sameAs: "https://doi.org/" + t.doi, datePublished: String(t.an) } : {}), ...(t.genre === "outil" ? { applicationCategory: "EducationalApplication", operatingSystem: "Web" } : {}) };
-  const cite = t.doi ? `Povie, A. (${t.an}). ${t.titre}. Zenodo. https://doi.org/${t.doi}` : "";
+  const o = { "@type": adr(t) ? "ScholarlyArticle" : t.genre === "outil" ? "WebApplication" : "CreativeWork", name: t.titre, description: t.texte, author: personne, url: u, ...(adr(t) ? { headline: t.titre, identifier: adr(t), sameAs: adr(t), datePublished: String(t.an) } : {}), ...(t.genre === "outil" ? { applicationCategory: "EducationalApplication", operatingSystem: "Web" } : {}) };
+  const cite = adr(t) ? `Povie, A. (${t.an}). ${t.titre}. Zenodo. ${adr(t)}` : "";
   const item = (x, txt) => { const w = url(x, r); return `<li>${los(x.d)}<div><h3>${w ? `<a href="${w}">${esc(x.court)}</a>` : esc(x.court)}</h3><p>${esc(txt)}</p></div></li>`; };
-  const bouton = t.lien ? `<a class="bouton" href="${t.interne ? r + t.lien : t.lien}">${esc(t.action)}</a>` : t.doi ? `<a class="bouton" href="https://doi.org/${t.doi}">Lire le dépôt</a>` : `<a class="bouton" href="#contact">${t.genre === "outil" ? "Demander une démonstration" : "En parler avec Anne Povie"}</a>`;
+  const bouton = t.lien ? `<a class="bouton" href="${t.interne ? r + t.lien : t.lien}">${esc(t.action)}</a>` : adr(t) ? `<a class="bouton" href="${adr(t)}">Lire le dépôt</a>` : `<a class="bouton" href="#contact">${t.genre === "outil" ? "Demander une démonstration" : "En parler avec Anne Povie"}</a>`;
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, "index.html"), `${tete(r, `${t.court}, Anne Povie`, t.texte, u, o)}
 <header class="hero court"><div class="large"><nav aria-label="Rubriques"><a href="${r}">Anne Povie</a><a href="${r}#outils">Outils</a><a href="${r}#recherches">Recherches</a><a href="#contact">Contact</a></nav><p class="fil">${los(t.d)}${esc(D.domaines[t.d].nom)}, ${esc(t.theme[0].toLowerCase() + t.theme.slice(1))}</p><h1${t.lg ? ` lang="${t.lg}"` : ""}>${esc(t.titre)}</h1></div></header>

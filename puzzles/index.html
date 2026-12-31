@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Cette règle interdit à la page d'envoyer quoi que ce soit ailleurs : les photos choisies restent sur l'appareil. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Puzzles, remets l'image en place</title>
+<meta name="description" content="Des puzzles pour les enfants dès 2 ans et demi : huit images à reconstituer en 4, 9, 16 ou 25 pièces, ou une photo de la famille. Gratuit, sans publicité, sans internet.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Puzzles, remets l'image en place">
+<meta property="og:description" content="Huit images à reconstituer, de 4 à 25 pièces, ou vos propres photos. Gratuit, sans publicité.">
+<meta property="og:url" content="https://analscopie.github.io/outils-pro/puzzles/">
+<meta property="og:image" content="https://analscopie.github.io/outils-pro/puzzles/apercu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f7c86">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Puzzles">
+<link rel="stylesheet" href="jeu.css">
+</head>
+<body>
+<main id="accueil" class="ecran">
+  <a class="autres" href="../jeux/" target="_top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4"/><circle cx="17.5" cy="6.5" r="4"/><circle cx="6.5" cy="17.5" r="4"/><circle cx="17.5" cy="17.5" r="4"/></svg>Autres jeux</a>
+  <h1>Puzzles</h1>
+  <div class="niveaux" id="niveaux" role="radiogroup" aria-label="Nombre de pièces"></div>
+  <div class="images" id="images"></div>
+  <div class="duo"><button class="lien" id="accueil-installer">Installer</button><button class="lien" id="vers-parents">Coin des parents</button></div>
+</main>
+
+<main id="jeu" class="ecran" hidden>
+  <header class="barre">
+    <button class="rond" id="quitter" aria-label="Revenir aux images"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+    <button class="rond" id="modele" aria-label="Voir l'image en fond"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="muet" d="M4 21 20 3"/></svg></button>
+    <button class="rond" id="son" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="ondes" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="muet" d="m16.5 9.5 5 5m0-5-5 5"/></svg></button>
+  </header>
+  <div id="plateau"><img id="fantome" alt=""><i id="viseur" hidden></i></div>
+  <div id="reserve"></div>
+  <div id="pieces"></div>
+  <p class="bulle" id="bulle" aria-live="polite"></p>
+  <div id="fin" hidden><h2 id="fin-titre"></h2><div class="actions"><button class="gros" id="suite"></button><button class="gros clair" id="autre">Une autre image</button></div></div>
+</main>
+
+<main id="parents" class="ecran" hidden>
+  <header class="barre"><button class="rond" id="parents-retour" aria-label="Revenir à l'accueil"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h2>Coin des parents</h2></header>
+  <div class="feuille">
+    <section><h3>Vos photos en puzzle</h3><p>Choisissez une photo de famille, de vacances ou du chat : elle devient un puzzle. Elle reste dans cet appareil et n'est envoyée nulle part.</p>
+      <button class="moyen" id="ajouter">Ajouter une photo</button><input type="file" accept="image/*" id="fichier" hidden><p id="photo-aide" aria-live="polite"></p><div id="liste-photos"></div></section>
+    <section><h3>Pour quel âge ?</h3><p><b>4 pièces</b> dès 2 ans et demi, <b>9 pièces</b> dès 4 ans, <b>16 pièces</b> dès 5 ans, <b>25 pièces</b> dès 7 ans. L'œil, en haut du jeu, montre ou cache l'image en fond : sans elle, c'est plus difficile.</p></section>
+    <section><h3>Installer et partager</h3><button class="moyen" id="installer" hidden>Installer le jeu</button><p id="installer-aide"></p><button class="moyen" id="partager">Envoyer le lien du jeu</button></section>
+    <p class="credits">Décors dessinés pour ce jeu. Animaux et objets : Noto Emoji (Google, licence Apache 2.0). Police : Grandstander (licence OFL).</p>
+  </div>
+</main>
+<script src="../commun/navigateur.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

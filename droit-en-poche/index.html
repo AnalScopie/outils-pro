@@ -76,7 +76,7 @@ footer{background:var(--nuit);color:#dfe4ff;padding:24px max(16px,calc(50vw - 52
 
 <section id="v-dossiers" class="vue" hidden><h2>Mes dossiers</h2><p>Enregistrés sur cet appareil seulement. Faites une sauvegarde avant de changer de téléphone.</p><div class="carte"><div id="liste"></div><div class="rang"><button class="sec" id="s-export">Sauvegarder tout</button><label class="bouton sec" for="s-import" style="margin:0">Reprendre une sauvegarde</label><input type="file" id="s-import" accept=".json" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0"></div><p class="etat" id="s-etat" role="status"></p></div><div id="ouvert"></div></section>
 </main>
-<footer class="nonimp"><p>Une aide pour préparer, pas un avis d'avocat. Conseils gratuits près de chez vous : point-justice, <a href="tel:3039">30 39</a>.</p><p>D'après deux outils d'analyse : OPRIME (<a href="https://doi.org/10.5281/zenodo.18250183">DOI</a>) et FraudeCheck. Délais relus le 1er janvier 2027 sur caf.fr, justice.fr et service-public.gouv.fr.</p></footer>
+<footer class="nonimp"><p>Une aide pour préparer, pas un avis d'avocat. Conseils gratuits près de chez vous : point-justice, <a href="tel:3039">30 39</a>.</p><p><b>Par Anne Povie.</b> D'après ses outils d'analyse : OPRIME (<a href="https://doi.org/10.5281/zenodo.18250183">DOI</a>) et FraudeCheck. Délais relus le 1er janvier 2027 sur caf.fr, justice.fr et service-public.gouv.fr.</p></footer>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
